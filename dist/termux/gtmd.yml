@@ -1,0 +1,26 @@
+control:
+    Package: gtmd
+    Version: 0.3.0
+    Architecture: aarch64
+    Maintainer: prjctimg <prjctimg@outlook.com>
+    Depends: libpulseaudio
+    Recommends: pulseaudio
+    Homepage: https://gtmd.dev
+    Description: |2-
+        Background audio daemon for gtm (terminal music player).
+         .
+        gtmd is the background daemon for gtm, with PulseAudio backend and
+        optional MPRIS D-Bus integration.
+
+files_dir: target/aarch64-linux-android/termux-pkg/files
+deb_dir: .
+
+data_files:
+    bin/gtmd:
+        source: bin/gtmd
+
+    share/man/man1/gtmd.1:
+        source: share/man/man1/gtmd.1
+
+    share/man/man1/gtmd-ipc.1:
+        source: share/man/man1/gtmd-ipc.1
