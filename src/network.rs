@@ -24,7 +24,7 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
-pub use gtm::shared::network::{
+pub use gtm_core::shared::network::{
     Connectivity, ConnectivityReading, FRESHNESS, OFFLINE_STREAK, ONLINE_STREAK, Verdict,
 };
 

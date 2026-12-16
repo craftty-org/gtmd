@@ -6,9 +6,9 @@
 
 use std::path::Path;
 
-use gtm::shared::global::DaemonState;
-use gtm::shared::state::PlaybackStatus;
-use gtm::shared::track::TrackInfo;
+use gtm_core::shared::global::DaemonState;
+use gtm_core::shared::state::PlaybackStatus;
+use gtm_core::shared::track::TrackInfo;
 
 use crate::library::extract_metadata;
 
@@ -35,7 +35,7 @@ pub fn resolve_track(path: &str) -> TrackInfo {
     if path_str.starts_with("spotify:") {
         return TrackInfo {
             id: 0,
-            title: gtm::shared::spotify::pretty_id(&path_str),
+            title: gtm_core::shared::spotify::pretty_id(&path_str),
             path: path_str,
             ..Default::default()
         };

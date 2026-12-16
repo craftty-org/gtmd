@@ -1,7 +1,7 @@
 use super::*;
 
 use futures::StreamExt;
-use gtm::providers::charts::ChartTrack;
+use gtm_core::providers::charts::ChartTrack;
 
 fn charts_cache_path(inner: &DaemonInner, source_id: Option<&str>) -> std::path::PathBuf {
     let key = source_id.unwrap_or("all");
@@ -67,7 +67,7 @@ impl Charts {
             }
             Err(e) => {
                 if let Some(charts) =
-                    read_cache::<Vec<gtm::shared::chart::ChartPlaylist>>(&cache_path)
+                    read_cache::<Vec<gtm_core::shared::chart::ChartPlaylist>>(&cache_path)
                 {
                     Ok(DaemonRes::ChartsListRes { charts })
                 } else {

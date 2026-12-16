@@ -8,7 +8,7 @@ pub(crate) mod spotify;
 
 use std::sync::Arc;
 
-use gtm::providers::playlist::{PlaylistError, PlaylistId, PlaylistProvider, PlaylistSource, Verb};
+use gtm_core::providers::playlist::{PlaylistError, PlaylistId, PlaylistProvider, PlaylistSource, Verb};
 use tracing::debug;
 
 pub(crate) use spotify::SpotifyPlaylists;

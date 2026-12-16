@@ -1,5 +1,5 @@
 use super::*;
-use gtm::shared::{SRC_CHART, SRC_LOCAL, SRC_PODCAST, SRC_PROVIDER, SRC_RADIO, SRC_SPOTIFY};
+use gtm_core::shared::{SRC_CHART, SRC_LOCAL, SRC_PODCAST, SRC_PROVIDER, SRC_RADIO, SRC_SPOTIFY};
 
 pub(crate) const RESTART_THRESHOLD_SECS: f64 = 3.0;
 
@@ -169,8 +169,8 @@ pub(crate) async fn resolve_remote(
             (url, false)
         }
         RemoteKind::Radio { station_id, .. } => {
-            let url = if let Some(index) = gtm::shared::custom::parse_custom_id(station_id) {
-                gtm::shared::custom::station_by_index(index)
+            let url = if let Some(index) = gtm_core::shared::custom::parse_custom_id(station_id) {
+                gtm_core::shared::custom::station_by_index(index)
                     .map_err(CoreError::Daemon)?
                     .ok_or_else(|| CoreError::Daemon(format!("no custom station {index}")))?
                     .url

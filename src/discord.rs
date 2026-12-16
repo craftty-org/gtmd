@@ -13,8 +13,8 @@ use tokio::net::UnixStream;
 use tracing::{debug, info, warn};
 
 use crate::daemon::DaemonInner;
-use gtm::shared::global::PlaybackStatus;
-use gtm::shared::track::TrackInfo;
+use gtm_core::shared::global::PlaybackStatus;
+use gtm_core::shared::track::TrackInfo;
 
 /// Discord IPC opcodes. The first message on a socket is a handshake; after
 /// that the client only sends frames and ignores whatever comes back, apart

@@ -2,7 +2,7 @@
 // Author: prjctimg <prjctimg@outlook.com>
 
 use async_trait::async_trait;
-use gtm::providers::external::{
+use gtm_core::providers::external::{
     ExternalProvider, PROVIDER_SPECS, ProviderPlaylist, ProviderSpec, ProviderStream, ProviderTrack,
 };
 use reqwest::blocking::Client;

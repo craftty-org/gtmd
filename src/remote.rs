@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::Duration;
 
-use gtm::audio::symphonia::StreamingReopen;
+use gtm_core::audio::symphonia::StreamingReopen;
 use tracing::warn;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);

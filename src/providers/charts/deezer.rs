@@ -18,7 +18,7 @@
 // enqueueable. Offering them would put dead rows in the list.
 
 use async_trait::async_trait;
-use gtm::shared::chart::{ChartError, ChartPlaylist, ChartProvider, ChartTrack};
+use gtm_core::shared::chart::{ChartError, ChartPlaylist, ChartProvider, ChartTrack};
 use serde::Deserialize;
 
 /// The one chart index that exists: `0` is every country combined. Deezer's

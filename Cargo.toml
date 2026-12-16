@@ -10,11 +10,10 @@ keywords = ["music", "player", "tui", "audio", "youtube"]
 categories = ["command-line-utilities", "multimedia::audio"]
 readme = "README.md"
 
-# `gtmd` is the daemon side of gtm. It depends on the `gtm` crate for the
-# shared types (IPC wire formats, daemon state, track metadata), the audio
-# mixer backends, and the MPRIS D-Bus integration. The `gtm` crate never
-# depends on `gtmd` — the TUI/CLI talks to the daemon exclusively over the
-# Unix-socket IPC protocol in `gtm::shared::ipc`.
+# `gtmd` is the daemon side of gtm. It depends on `gtm-core` for shared
+# types (IPC wire formats, daemon state, track metadata), audio mixer
+# backends, and MPRIS D-Bus integration. The TUI/CLI talks to the daemon
+# over the Unix-socket IPC protocol in `gtm_core::shared::ipc`.
 [features]
 # Defaults are intentionally minimal to avoid pulling in dependencies that are
 # broken or unnecessary on Android/Termux (e.g. rquickjs has no bindings for
@@ -22,15 +21,15 @@ readme = "README.md"
 # `mpris`, `youtube`) as needed.
 default = []
 # MPRIS D-Bus integration for the currently playing track (uses gtm's mpris module).
-mpris = ["gtm/mpris"]
+mpris = ["gtm-core/mpris"]
 # YouTube search/stream resolution for free-tier Spotify playback (embeds
 # QuickJS via rquickjs). rquickjs ships no bindings for aarch64-linux-android,
 # so the Android/Termux build disables this to stay compilable.
 youtube = ["dep:innertube-rs"]
 # PulseAudio output backend (daemon mixer; uses gtm's pulse audio module).
-pulseaudio = ["gtm/pulseaudio"]
+pulseaudio = ["gtm-core/pulseaudio"]
 # Test/debug helper that forces IPC failures (tripwire in gtm::shared).
-debug-fail = ["gtm/debug-fail"]
+debug-fail = ["gtm-core/debug-fail"]
 
 [dependencies]
 # Versioned as well as pathed, because `cargo publish` refuses a path-only
@@ -38,11 +37,11 @@ debug-fail = ["gtm/debug-fail"]
 # `gtmd` sat on crates.io at 0.2.83 while `gtm` moved to 0.2.84. `scripts/build/
 # check-versions.sh` checks the two version strings in CI and in the release
 # tag job; `publish.sh` checks again before it uploads anything.
-# Depends on the gtm library crate (shared IPC/audio/mpris types).
-# For local co-development against an unpublished gtm checkout, use:
+# Depends on the shared gtm-core crate (shared IPC/audio/mpris types).
+# For local co-development against an unpublished gtm-core checkout, use:
 # [patch.crates-io]
-# gtm = { path = "../gtm" }
-gtm = { version = "0.3.0" }
+# gtm-core = { path = "../gtm-core" }
+gtm-core = { version = "0.3.0" }
 base64 = "0.22"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4", features = ["derive"] }
@@ -85,5 +84,5 @@ walkdir = "2"
 
 [dev-dependencies]
 bincode = "1"
-gtm = { version = "0.3.0", features = ["test-support"] }
+gtm-core = { version = "0.3.0", features = ["test-support"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }

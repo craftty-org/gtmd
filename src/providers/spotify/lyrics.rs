@@ -22,8 +22,8 @@
 
 use std::time::Duration;
 
-use gtm::shared::ipc::DaemonRes;
-use gtm::shared::track::TrackInfo;
+use gtm_core::shared::ipc::DaemonRes;
+use gtm_core::shared::track::TrackInfo;
 use tracing::debug;
 
 use crate::daemon::DaemonInner;

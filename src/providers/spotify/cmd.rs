@@ -12,12 +12,12 @@ use librespot_core::spotify_uri::SpotifyUri;
 use rspotify::AuthCodePkceSpotify;
 use tracing::{info, warn};
 
-use gtm::oauth::mask_credential;
-use gtm::shared::CoreError;
-use gtm::shared::global::{DaemonState, PlaybackStatus};
-use gtm::shared::ipc::{DaemonEvent, DaemonRes};
-use gtm::shared::spotify::{LIBRESPOT_CLIENT_ID, SpotifyTrack};
-use gtm::shared::track::TrackInfo;
+use gtm_core::oauth::mask_credential;
+use gtm_core::shared::CoreError;
+use gtm_core::shared::global::{DaemonState, PlaybackStatus};
+use gtm_core::shared::ipc::{DaemonEvent, DaemonRes};
+use gtm_core::shared::spotify::{LIBRESPOT_CLIENT_ID, SpotifyTrack};
+use gtm_core::shared::track::TrackInfo;
 
 use crate::daemon::{Cmd, Daemon, DaemonInner, is_rate_limit, on_air};
 use crate::queue;
@@ -372,7 +372,7 @@ impl Spotify {
                 "the same app"
             }
         );
-        if !gtm::oauth::open_browser(&url).await {
+        if !gtm_core::oauth::open_browser(&url).await {
             warn!("spotify playback link: could not open a browser — authorize at {url}");
         }
         match flow.wait_token(listener).await {

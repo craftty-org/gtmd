@@ -1,6 +1,6 @@
 use super::*;
 
-use gtm::providers::external::ProviderTrack;
+use gtm_core::providers::external::ProviderTrack;
 
 /// Catalogue provider requests.
 pub(crate) struct Provider;
@@ -72,7 +72,7 @@ impl Provider {
             .providers
             .available(provider)
             .map_err(CoreError::Daemon)?;
-        let spec = gtm::providers::external::provider_spec(provider)
+        let spec = gtm_core::providers::external::provider_spec(provider)
             .ok_or_else(|| CoreError::Daemon(format!("unknown provider {provider:?}")))?;
         if !spec.caps.stream {
             return Err(CoreError::Daemon(format!(

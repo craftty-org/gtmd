@@ -30,14 +30,14 @@ use rspotify::model::{AdditionalType, PlayableItem, PlaylistId, RepeatState, Tok
 use rspotify::{CallbackError, Config, Credentials, OAuth, TokenCallback};
 use tracing::{debug, info, warn};
 
-use gtm::shared::secret::{
+use gtm_core::shared::secret::{
     SPOTIFY_CLIENT_ID, SPOTIFY_STREAM_KEY, SPOTIFY_TOKEN_KEY, delete_secret, get_secret, set_secret,
 };
-use gtm::shared::spotify::{LIBRESPOT_CLIENT_ID, SpotifyPlaylist, SpotifyStatus, SpotifyTrack};
+use gtm_core::shared::spotify::{LIBRESPOT_CLIENT_ID, SpotifyPlaylist, SpotifyStatus, SpotifyTrack};
 
 use api::{pick_largest_image, track_from_playable};
 
-pub use gtm::shared::spotify::pretty_id;
+pub use gtm_core::shared::spotify::pretty_id;
 
 /// How long a playlist snapshot is served without re-fetching, in seconds.
 ///
@@ -112,7 +112,7 @@ pub struct SpotifyManager {
     config_dir: PathBuf,
     client: Option<AuthCodePkceSpotify>,
     /// The Connect half: a second client, always built with
-    /// [`LIBRESPOT_CLIENT_ID`](gtm::shared::spotify::LIBRESPOT_CLIENT_ID)
+    /// [`LIBRESPOT_CLIENT_ID`](gtm_core::shared::spotify::LIBRESPOT_CLIENT_ID)
     /// whatever the Web API leg is configured with. `None` until the playback
     /// link has run, which is what [`Self::needs_play_link`] reports.
     stream: Option<AuthCodePkceSpotify>,
@@ -1251,7 +1251,7 @@ mod tests {
 
     use super::{SCOPE_STREAMING, TOKEN_ACCESS_PERMS, parse_token, pretty_id};
     use chrono::Utc;
-    use gtm::shared::spotify::SpotifyPlaylist;
+    use gtm_core::shared::spotify::SpotifyPlaylist;
     use rspotify::model::idtypes::Id;
     use rspotify::model::{AlbumId, ArtistId, TrackId};
 

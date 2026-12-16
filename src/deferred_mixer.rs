@@ -16,10 +16,10 @@ use std::sync::OnceLock;
 
 use rodio::Source;
 
-use gtm::audio::symphonia::StreamingReopen;
-use gtm::audio::{AudioEvent, AudioResult, Mixer};
-use gtm::shared::MAX_VOLUME;
-use gtm::shared::global::{EqPreset, ReverbConfig};
+use gtm_core::audio::symphonia::StreamingReopen;
+use gtm_core::audio::{AudioEvent, AudioResult, Mixer};
+use gtm_core::shared::MAX_VOLUME;
+use gtm_core::shared::global::{EqPreset, ReverbConfig};
 
 /// A `Mixer` that builds the real backend mixer on first use.
 ///
@@ -49,7 +49,7 @@ impl DeferredMixer {
         // cell now holds a mixer.
         let _ = self.inner.set(b);
         self.inner.get().map(|b| &**b).ok_or_else(|| {
-            gtm::audio::AudioError::OutputError("deferred mixer initialised but missing".into())
+            gtm_core::audio::AudioError::OutputError("deferred mixer initialised but missing".into())
         })
     }
 
@@ -59,7 +59,7 @@ impl DeferredMixer {
             let _ = self.inner.set(b);
         }
         self.inner.get_mut().ok_or_else(|| {
-            gtm::audio::AudioError::OutputError("deferred mixer initialised but missing".into())
+            gtm_core::audio::AudioError::OutputError("deferred mixer initialised but missing".into())
         })
     }
 }
@@ -119,7 +119,7 @@ impl Mixer for DeferredMixer {
     fn load_standby_reader(
         &mut self,
         reader: Box<dyn std::io::Read + Send>,
-        reopen: Option<Box<dyn gtm::audio::symphonia::StreamingReopen>>,
+        reopen: Option<Box<dyn gtm_core::audio::symphonia::StreamingReopen>>,
     ) -> AudioResult<()> {
         self.ensure_mut()?.load_standby_reader(reader, reopen)
     }

@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use gtm::shared::radio::{RadioTrack, RadioTracklist};
+use gtm_core::shared::radio::{RadioTrack, RadioTracklist};
 use serde_json::Value;
 use tracing::debug;
 

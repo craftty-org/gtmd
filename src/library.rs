@@ -20,10 +20,10 @@ use symphonia::core::meta::{MetadataOptions, StandardTag};
 use symphonia::core::units::Timestamp;
 use tracing::warn;
 
-use gtm::shared::MetadataPatch;
-use gtm::shared::playlist::{M3u8Format, PlaylistFormat, PlaylistFormatKind, PlsFormat};
-use gtm::shared::radio::RadioTrack;
-use gtm::shared::track::{Playlist, TrackInfo};
+use gtm_core::shared::MetadataPatch;
+use gtm_core::shared::playlist::{M3u8Format, PlaylistFormat, PlaylistFormatKind, PlsFormat};
+use gtm_core::shared::radio::RadioTrack;
+use gtm_core::shared::track::{Playlist, TrackInfo};
 
 use crate::cleaner::{clean_filename_stem, sanitize_text};
 

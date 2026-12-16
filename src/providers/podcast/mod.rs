@@ -16,10 +16,10 @@ use quick_xml::Reader;
 use quick_xml::events::Event;
 use tracing::{info, warn};
 
-use gtm::shared::podcast::{
+use gtm_core::shared::podcast::{
     PodcastEpisode, PodcastFeed, PodcastResult, PodcastStatus, PodcastTimestamp, PodcastTranscript,
 };
-use gtm::shared::track::LrcData;
+use gtm_core::shared::track::LrcData;
 
 pub mod vtt;
 

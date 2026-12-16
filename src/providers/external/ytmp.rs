@@ -8,7 +8,7 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use gtm::providers::external::ProviderTrack;
+use gtm_core::providers::external::ProviderTrack;
 use serde_json::Value;
 use tokio::time::timeout;
 

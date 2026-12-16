@@ -5,7 +5,7 @@
 mod apple;
 mod deezer;
 
-use gtm::shared::chart::{ChartError, ChartPlaylist, ChartProvider, ChartSource, ChartTrack};
+use gtm_core::shared::chart::{ChartError, ChartPlaylist, ChartProvider, ChartSource, ChartTrack};
 
 pub struct ChartsRegistry {
     providers: Vec<Box<dyn ChartProvider>>,

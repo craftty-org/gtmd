@@ -10,11 +10,11 @@ use std::path::PathBuf;
 use clap::Parser;
 
 use crate::cover::CoverProvider;
-use gtm::shared::{is_termux, resolve_command_socket, resolve_pulse_socket, termux_music_dirs};
+use gtm_core::shared::{is_termux, resolve_command_socket, resolve_pulse_socket, termux_music_dirs};
 use serde::{Deserialize, Serialize};
 
 /// Default loopback port for the status endpoint.
-pub use gtm::shared::config::WEB_PORT;
+pub use gtm_core::shared::config::WEB_PORT;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum AudioBackendKind {
@@ -267,15 +267,15 @@ impl DaemonConfig {
             .filter(|mb| *mb > 0)
             .map(|mb| (mb as u64) * 1024 * 1024)
             .unwrap_or(crate::cover::DISK_CACHE_DEFAULT);
-        let web_addr = gtm::shared::config::web_addr(toml.as_ref());
-        let discord_id = gtm::shared::config::discord_id(toml.as_ref());
+        let web_addr = gtm_core::shared::config::web_addr(toml.as_ref());
+        let discord_id = gtm_core::shared::config::discord_id(toml.as_ref());
         // Absent means no, which is the safe reading: a config written by an
         // older build has no opinion, and the older behaviour was not to play.
-        let resume_on_start = gtm::shared::config::bool_or(toml.as_ref(), "resume_on_start", false);
+        let resume_on_start = gtm_core::shared::config::bool_or(toml.as_ref(), "resume_on_start", false);
         let allow_delete_files =
-            gtm::shared::config::bool_or(toml.as_ref(), "allow_delete_files", true);
+            gtm_core::shared::config::bool_or(toml.as_ref(), "allow_delete_files", true);
         let duck_notifications =
-            gtm::shared::config::bool_or(toml.as_ref(), "duck_notifications", true);
+            gtm_core::shared::config::bool_or(toml.as_ref(), "duck_notifications", true);
         let providers = ProviderConfig::from_toml(toml.clone());
 
         DaemonConfig {
@@ -320,7 +320,7 @@ impl DaemonConfig {
 }
 
 // Shared config readers (discord_id, web_addr, bool defaults) live in
-// `gtm::shared::config` to keep daemon/client config behavior aligned.
+// `gtm_core::shared::config` to keep daemon/client config behavior aligned.
 
 #[cfg(test)]
 mod tests {
@@ -333,11 +333,11 @@ mod tests {
     #[test]
     fn web_defaults_to_loopback() {
         assert_eq!(
-            gtm::shared::config::web_addr(None),
+            gtm_core::shared::config::web_addr(None),
             Some("127.0.0.1:8991".parse().unwrap())
         );
         assert_eq!(
-            gtm::shared::config::web_addr(Some(&val("[web]\n"))),
+            gtm_core::shared::config::web_addr(Some(&val("[web]\n"))),
             Some("127.0.0.1:8991".parse().unwrap())
         );
     }
@@ -346,7 +346,7 @@ mod tests {
     #[test]
     fn web_off_when_empty() {
         assert_eq!(
-            gtm::shared::config::web_addr(Some(&val("web_addr = \"\""))),
+            gtm_core::shared::config::web_addr(Some(&val("web_addr = \"\""))),
             None
         );
     }
@@ -356,7 +356,7 @@ mod tests {
     #[test]
     fn bare_port_stays_on_loopback() {
         assert_eq!(
-            gtm::shared::config::web_addr(Some(&val("web_addr = 9000"))),
+            gtm_core::shared::config::web_addr(Some(&val("web_addr = 9000"))),
             Some("127.0.0.1:9000".parse().unwrap())
         );
     }
@@ -365,7 +365,7 @@ mod tests {
     #[test]
     fn web_addr_honours_an_explicit_bind() {
         assert_eq!(
-            gtm::shared::config::web_addr(Some(&val("web_addr = \"0.0.0.0:8991\""))),
+            gtm_core::shared::config::web_addr(Some(&val("web_addr = \"0.0.0.0:8991\""))),
             Some("0.0.0.0:8991".parse().unwrap())
         );
     }
@@ -375,16 +375,16 @@ mod tests {
     #[test]
     fn bad_web_addr_falls_back_to_loopback() {
         assert_eq!(
-            gtm::shared::config::web_addr(Some(&val("web_addr = \"not-an-addr\""))),
+            gtm_core::shared::config::web_addr(Some(&val("web_addr = \"not-an-addr\""))),
             Some("127.0.0.1:8991".parse().unwrap())
         );
     }
 
     #[test]
     fn discord_off_by_default() {
-        assert_eq!(gtm::shared::config::discord_id(None), None);
+        assert_eq!(gtm_core::shared::config::discord_id(None), None);
         assert_eq!(
-            gtm::shared::config::discord_id(Some(&val("[audio]\n"))),
+            gtm_core::shared::config::discord_id(Some(&val("[audio]\n"))),
             None
         );
     }
@@ -393,11 +393,11 @@ mod tests {
     fn discord_accepts_a_numeric_id() {
         let id = "1554792961844445225".to_string();
         assert_eq!(
-            gtm::shared::config::discord_id(Some(&val(&format!("discord_app_id = {id}")))),
+            gtm_core::shared::config::discord_id(Some(&val(&format!("discord_app_id = {id}")))),
             Some(id.clone())
         );
         assert_eq!(
-            gtm::shared::config::discord_id(Some(&val(&format!("discord_app_id = \"{id}\"")))),
+            gtm_core::shared::config::discord_id(Some(&val(&format!("discord_app_id = \"{id}\"")))),
             Some(id)
         );
     }
@@ -407,11 +407,11 @@ mod tests {
     #[test]
     fn discord_rejects_a_non_numeric_id() {
         assert_eq!(
-            gtm::shared::config::discord_id(Some(&val("discord_app_id = \"abc\""))),
+            gtm_core::shared::config::discord_id(Some(&val("discord_app_id = \"abc\""))),
             None
         );
         assert_eq!(
-            gtm::shared::config::discord_id(Some(&val("discord_app_id = \"\""))),
+            gtm_core::shared::config::discord_id(Some(&val("discord_app_id = \"\""))),
             None
         );
     }

@@ -15,7 +15,7 @@ use tokio::net::TcpListener;
 use tracing::{debug, info, warn};
 
 use crate::daemon::DaemonInner;
-use gtm::shared::global::{DaemonState, PlaybackStatus};
+use gtm_core::shared::global::{DaemonState, PlaybackStatus};
 
 /// The payload. Deliberately the current track and nothing else.
 ///
@@ -162,7 +162,7 @@ fn reason(code: u16) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gtm::shared::track::TrackInfo;
+    use gtm_core::shared::track::TrackInfo;
 
     fn playing() -> DaemonState {
         let mut s = DaemonState::new();

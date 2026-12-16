@@ -23,7 +23,7 @@ use librespot_playback::{NUM_CHANNELS, SAMPLE_RATE};
 use tracing::{info, warn};
 
 use crate::log_vars;
-use gtm::shared::ipc::DaemonEvent;
+use gtm_core::shared::ipc::DaemonEvent;
 
 use super::LIBRESPOT_CLIENT_ID;
 

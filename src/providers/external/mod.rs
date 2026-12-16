@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use gtm::providers::external::{
+use gtm_core::providers::external::{
     ExternalProvider, PROVIDER_SPECS, ProviderPlaylist, ProviderSource, ProviderStream,
     ProviderTrack, UnconfiguredProvider,
 };

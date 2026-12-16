@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use gtm::shared::radio::{RadioCountry, RadioStation, RadioTag, cliamp_slug, cliamp_station_id};
+use gtm_core::shared::radio::{RadioCountry, RadioStation, RadioTag, cliamp_slug, cliamp_station_id};
 
 /// Radio Browser API mirrors. `all.api.radio-browser.info` round-robins across
 /// the public servers; the per-region mirrors are used as fallback hosts.

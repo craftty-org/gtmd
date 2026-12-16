@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use reqwest::Client;
 use urlencoding::encode;
 
-use gtm::shared::track::{LrcData, LrcLine, LrcWord, TrackInfo};
+use gtm_core::shared::track::{LrcData, LrcLine, LrcWord, TrackInfo};
 
 use crate::cleaner::clean_filename_stem;
 

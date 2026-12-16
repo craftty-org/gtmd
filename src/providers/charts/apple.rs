@@ -7,7 +7,7 @@
 // track can still be enqueued and streamed like any other http(s) source.
 
 use async_trait::async_trait;
-use gtm::shared::chart::{ChartError, ChartPlaylist, ChartProvider, ChartTrack};
+use gtm_core::shared::chart::{ChartError, ChartPlaylist, ChartProvider, ChartTrack};
 use serde::Deserialize;
 
 /// `{cc}` → display name for the per-country charts.

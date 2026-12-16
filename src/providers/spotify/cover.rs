@@ -10,8 +10,8 @@ use rspotify::clients::BaseClient;
 use rspotify::model::SearchType;
 use tracing::{debug, info};
 
-use gtm::shared::spotify::SpotifyTrack;
-use gtm::shared::track::TrackInfo;
+use gtm_core::shared::spotify::SpotifyTrack;
+use gtm_core::shared::track::TrackInfo;
 
 use crate::daemon::DaemonInner;
 

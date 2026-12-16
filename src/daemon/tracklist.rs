@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-use gtm::shared::CoreError;
-use gtm::shared::ipc::DaemonRes;
-use gtm::shared::radio::{RadioTrack, RadioTracklist};
+use gtm_core::shared::CoreError;
+use gtm_core::shared::ipc::DaemonRes;
+use gtm_core::shared::radio::{RadioTrack, RadioTracklist};
 use tracing::warn;
 
 use super::{DaemonInner, resolve_remote};
@@ -58,7 +58,7 @@ pub(crate) async fn load(inner: &DaemonInner, station_id: &str) -> RadioTracklis
     // cliamp's `/tracks` endpoint is the channel's library, not its recent
     // history. Its live stream publishes the real now-playing title over ICY,
     // so an empty list is more honest than showing catalogue order as history.
-    if gtm::shared::radio::cliamp_slug(station_id).is_some() {
+    if gtm_core::shared::radio::cliamp_slug(station_id).is_some() {
         return RadioTracklist::default();
     }
     let resolved = match resolve_remote(inner, &format!("radio://{station_id}")).await {
@@ -70,8 +70,8 @@ pub(crate) async fn load(inner: &DaemonInner, station_id: &str) -> RadioTracklis
     };
     // A `radios.toml` tracklist URL bypasses the registry entirely, which is
     // how a station on an unrecognised control panel still gets a queue.
-    let override_url = gtm::shared::custom::parse_custom_id(station_id)
-        .and_then(|i| gtm::shared::custom::station_by_index(i).ok().flatten())
+    let override_url = gtm_core::shared::custom::parse_custom_id(station_id)
+        .and_then(|i| gtm_core::shared::custom::station_by_index(i).ok().flatten())
         .and_then(|s| s.tracklist);
     match track_fetch(
         track_client(),

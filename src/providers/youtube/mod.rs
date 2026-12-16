@@ -19,9 +19,9 @@ use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use tracing::debug;
 
-use gtm::shared::global::YTFilter;
-use gtm::shared::track::YTSearchResult;
-use gtm::shared::yt::{match_yt_host, yt_hosts};
+use gtm_core::shared::global::YTFilter;
+use gtm_core::shared::track::YTSearchResult;
+use gtm_core::shared::yt::{match_yt_host, yt_hosts};
 
 use crate::cleaner::clean_youtube_title;
 

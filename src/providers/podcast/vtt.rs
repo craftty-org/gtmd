@@ -23,7 +23,7 @@
 //! Anything unrecognised degrades to untimed lines rather than to nothing: a
 //! transcript with the timings lost is still readable, an empty pane is not.
 
-use gtm::shared::track::{LrcData, LrcLine, LrcWord};
+use gtm_core::shared::track::{LrcData, LrcLine, LrcWord};
 
 /// Parse a transcript body of any supported format.
 ///

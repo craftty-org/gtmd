@@ -1,6 +1,6 @@
 use super::*;
 
-use gtm::shared::podcast::PodcastFeed;
+use gtm_core::shared::podcast::PodcastFeed;
 
 /// Fetch and apply one feed without holding the podcast lock.
 ///

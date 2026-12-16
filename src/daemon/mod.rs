@@ -76,7 +76,7 @@ mod ipc_transport {
 
     impl IpcListener {
         pub fn bind<P: AsRef<Path>>(path: P) -> std::io::Result<Self> {
-            let pipe_name = gtm::shared::paths::ipc_pipe_name(path.as_ref());
+            let pipe_name = gtm_core::shared::paths::ipc_pipe_name(path.as_ref());
             let server = ServerOptions::new()
                 .first_pipe_instance(true)
                 .create(&pipe_name)?;
@@ -126,38 +126,38 @@ use ipc_transport::{IpcListener, IpcStream};
 use tokio::sync::{RwLock, broadcast, mpsc};
 use tracing::{debug, error, info, warn};
 
-use gtm::shared::paths::resolve_pid_file;
-use gtm::shared::reactive::{ReactivePalette, from_hex, palette_hex};
-use gtm::shared::theme::ReactiveTheme;
+use gtm_core::shared::paths::resolve_pid_file;
+use gtm_core::shared::reactive::{ReactivePalette, from_hex, palette_hex};
+use gtm_core::shared::theme::ReactiveTheme;
 
 use crate::config::AudioBackendKind;
 use base64::Engine;
 #[cfg(feature = "pulseaudio")]
-use gtm::audio::PulseAudioMixer;
-use gtm::audio::symphonia::StreamingReopen;
-use gtm::audio::{AudioError, AudioEvent, AudioMixer, AudioResult, Mixer, NullMixer};
+use gtm_core::audio::PulseAudioMixer;
+use gtm_core::audio::symphonia::StreamingReopen;
+use gtm_core::audio::{AudioError, AudioEvent, AudioMixer, AudioResult, Mixer, NullMixer};
 #[cfg(feature = "mpris")]
-use gtm::mpris::{MprisHandle, start};
+use gtm_core::mpris::{MprisHandle, start};
 #[cfg(feature = "youtube")]
-use gtm::shared::global::YTFilter;
-use gtm::shared::global::{
+use gtm_core::shared::global::YTFilter;
+use gtm_core::shared::global::{
     DaemonState, EQ_PRESETS, EqPreset, PlaybackStatus, RepeatMode, ReverbConfig, SavedState,
 };
-use gtm::shared::ipc::{
+use gtm_core::shared::ipc::{
     CacheKind, ComponentHealth, DaemonEvent, DaemonReq, DaemonRes, HealthReport, HealthStatus,
     LibraryAction, PlaylistAction, QueueAction, SyncKind, WireReq,
 };
-use gtm::shared::playlist::{M3u8Format, PlaylistFormat, PlsFormat};
-use gtm::shared::radio::{RadioTrack, RadioTracklist};
-use gtm::shared::secret::{
+use gtm_core::shared::playlist::{M3u8Format, PlaylistFormat, PlsFormat};
+use gtm_core::shared::radio::{RadioTrack, RadioTracklist};
+use gtm_core::shared::secret::{
     LASTFM_API_KEY, LASTFM_API_SECRET, delete_secret, get_secret, set_secret,
 };
-use gtm::shared::track::TrackInfo;
-use gtm::shared::url::{is_youtube, ytdlp_label};
-use gtm::shared::wire;
-use gtm::shared::{CoreError, MetadataPatch};
+use gtm_core::shared::track::TrackInfo;
+use gtm_core::shared::url::{is_youtube, ytdlp_label};
+use gtm_core::shared::wire;
+use gtm_core::shared::{CoreError, MetadataPatch};
 #[cfg(feature = "pulseaudio")]
-use gtm::shared::{ensure_termux_pulse, is_termux};
+use gtm_core::shared::{ensure_termux_pulse, is_termux};
 use std::collections::VecDeque;
 
 use crate::charts::ChartsRegistry;
@@ -969,7 +969,7 @@ impl Cmd {
                     open_remote_stream(&url, live, Some(icy_slot))
                 } else {
                     crate::remote::open_cached_stream(&url, &cache_dir)
-                        .map_err(|e| gtm::audio::AudioError::DecodeError(format!("stream {url}: {e}")))
+                        .map_err(|e| gtm_core::audio::AudioError::DecodeError(format!("stream {url}: {e}")))
                 }
             })
             .await
@@ -1028,7 +1028,7 @@ impl Cmd {
                     // played a bare path: the provider's name is the truthful
                     // label, and the id is a better title than "Track".
                     RemoteKind::Provider { provider, id } => {
-                        let name = gtm::shared::external::provider_name(provider);
+                        let name = gtm_core::shared::external::provider_name(provider);
                         (id.as_str(), name, name)
                     }
                 };
@@ -2639,8 +2639,8 @@ impl Daemon {
         // cleared and this instance to bind, so concurrent clients can never
         // end up with two daemons.
         if !config.test_mode
-            && let Some(pid) = gtm::shared::daemon::read_daemon_pid()
-            && gtm::shared::daemon::pid_is_alive(pid)
+            && let Some(pid) = gtm_core::shared::daemon::read_daemon_pid()
+            && gtm_core::shared::daemon::pid_is_alive(pid)
         {
             return Err(CoreError::Daemon(format!(
                 "gtmd already running (pid {pid}); connect to the existing daemon"
@@ -5043,7 +5043,7 @@ impl Daemon {
                     open_remote_stream(&open_url, live, None)
                 } else {
                     crate::remote::open_cached_stream(&open_url, &cache_dir)
-                        .map_err(|e| gtm::audio::AudioError::DecodeError(format!("stream {open_url}: {e}")))
+                        .map_err(|e| gtm_core::audio::AudioError::DecodeError(format!("stream {open_url}: {e}")))
                 }
             })
             .await
@@ -5357,7 +5357,7 @@ impl Daemon {
             Ok(DaemonRes::SpotifyOauthStarted { url }) => {
                 // Opened here rather than left to the TUI: there is no picker
                 // waiting on this one, so nobody would ever see the URL.
-                if !gtm::oauth::open_browser(&url).await {
+                if !gtm_core::oauth::open_browser(&url).await {
                     warn!(
                         "spotify: could not open a browser for the new grant — authorize at {url}"
                     );
@@ -5380,7 +5380,7 @@ impl Daemon {
         inner: &Arc<DaemonInner>,
         action: PlaylistAction,
     ) -> Result<DaemonRes, CoreError> {
-        use gtm::providers::playlist::{PlaylistError, Verb};
+        use gtm_core::providers::playlist::{PlaylistError, Verb};
         let bad = |e: PlaylistError| CoreError::Daemon(e.to_string());
 
         if let PlaylistAction::Sources = action {

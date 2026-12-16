@@ -12,7 +12,7 @@ use rspotify::model::{
 };
 use tracing::warn;
 
-use gtm::shared::spotify::{SpotifySearchKind, SpotifyTrack};
+use gtm_core::shared::spotify::{SpotifySearchKind, SpotifyTrack};
 
 /// Per-request `limit` ceiling for `/v1/search` (10 since Spotify's February
 /// 2026 migration, previously 50). Asking for more makes the request fail, so

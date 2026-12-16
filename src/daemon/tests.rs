@@ -152,7 +152,7 @@ fn chart_paths_parse_as_charts_and_keep_the_whole_url() {
 /// the constants are strings.
 #[test]
 fn source_follows_the_path_not_the_vocabulary() {
-    use gtm::shared::{SRC_CHART, SRC_LOCAL, SRC_PODCAST, SRC_PROVIDER, SRC_RADIO, SRC_SPOTIFY};
+    use gtm_core::shared::{SRC_CHART, SRC_LOCAL, SRC_PODCAST, SRC_PROVIDER, SRC_RADIO, SRC_SPOTIFY};
 
     assert_eq!(source_for_path("spotify:track:abc"), SRC_SPOTIFY);
     assert_eq!(source_for_path("radio://uuid/Station Name"), SRC_RADIO);
@@ -180,7 +180,7 @@ fn source_follows_the_path_not_the_vocabulary() {
 /// This asserts the set is closed over the inputs that exist.
 #[test]
 fn every_routed_path_classifies_to_a_known_source() {
-    use gtm::shared::is_known;
+    use gtm_core::shared::is_known;
 
     for path in [
         "spotify:track:abc",

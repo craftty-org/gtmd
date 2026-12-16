@@ -7,13 +7,13 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::UnixStream;
 
-use gtm::shared::global::PlaybackStatus;
-use gtm::shared::ipc::{
+use gtm_core::shared::global::PlaybackStatus;
+use gtm_core::shared::ipc::{
     DaemonEvent, DaemonReq, DaemonRes, LibraryAction, QueueAction, WireReq, WireRes,
 };
-use gtm::shared::wire;
+use gtm_core::shared::wire;
 
-use gtm::shared::spotify::LIBRESPOT_CLIENT_ID;
+use gtm_core::shared::spotify::LIBRESPOT_CLIENT_ID;
 use gtmd::config::{DaemonArgs, DaemonConfig};
 use gtmd::daemon::Daemon;
 use gtmd::providers::spotify::SpotifyManager;

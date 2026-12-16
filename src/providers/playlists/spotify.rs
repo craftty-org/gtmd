@@ -13,7 +13,7 @@ use rspotify::model::{
 };
 use tracing::warn;
 
-use gtm::providers::playlist::{
+use gtm_core::providers::playlist::{
     NewPlaylist, PlaylistCaps, PlaylistError, PlaylistId, PlaylistItem, PlaylistProvider,
     PlaylistSlot, SPOTIFY_SOURCE,
 };
