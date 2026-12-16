@@ -1,21 +1,15 @@
 #!/usr/bin/env bash
-# Ensure gtmd declares a versioned gtm-core dependency (required for crates.io publish).
+# Ensure gtmd declares gtm-core as a git dependency (not a crates.io crate).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 VERSION="$(grep -m1 '^version = ' Cargo.toml | sed 's/^version = "\(.*\)"/\1/')"
-core_reqs="$(sed -n 's/^gtm-core = { version = "\([^"]*\)".*/\1/p' Cargo.toml)"
-
-if [ -z "$core_reqs" ]; then
-  echo "Error: Cargo.toml has no versioned gtm-core dependency (path-only deps cannot be published)." >&2
-  exit 1
+if grep -q '^gtm-core = { git = "https://github.com/craftty-org/gtm-core"' Cargo.toml; then
+  echo "gtmd ${VERSION} depends on gtm-core (git)"
+  exit 0
 fi
 
-while IFS= read -r core_req; do
-  [ -z "$core_req" ] && continue
-  echo "gtmd ${VERSION} depends on gtm-core ${core_req}"
-done <<EOF
-$core_reqs
-EOF
+echo "Error: Cargo.toml must depend on gtm-core via git (not crates.io)." >&2
+exit 1

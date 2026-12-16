@@ -37,11 +37,11 @@ debug-fail = ["gtm-core/debug-fail"]
 # `gtmd` sat on crates.io at 0.2.83 while `gtm` moved to 0.2.84. `scripts/build/
 # check-versions.sh` checks the two version strings in CI and in the release
 # tag job; `publish.sh` checks again before it uploads anything.
-# Depends on the shared gtm-core crate (shared IPC/audio/mpris types).
-# For local co-development against an unpublished gtm-core checkout, use:
-# [patch.crates-io]
+# Depends on the shared gtm-core repo (git dependency, not published as a crate).
+# For local co-development, override with:
+# [patch."https://github.com/craftty-org/gtm-core"]
 # gtm-core = { path = "../gtm-core" }
-gtm-core = { version = "0.3.0" }
+gtm-core = { git = "https://github.com/craftty-org/gtm-core" }
 base64 = "0.22"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4", features = ["derive"] }
@@ -84,5 +84,5 @@ walkdir = "2"
 
 [dev-dependencies]
 bincode = "1"
-gtm-core = { version = "0.3.0", features = ["test-support"] }
+gtm-core = { git = "https://github.com/craftty-org/gtm-core", features = ["test-support"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }
