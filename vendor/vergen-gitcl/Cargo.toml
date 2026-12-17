@@ -1,0 +1,11 @@
+[package]
+name = "vergen-gitcl"
+version = "1.0.8"
+edition = "2021"
+
+[features]
+default = []
+build = []
+cargo = []
+rustc = []
+si = []
