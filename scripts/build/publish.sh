@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Publish gtmd to crates.io.
 #
-# gtmd depends on gtm, so the required gtm version must already be on crates.io.
+# gtmd depends on gtm-core (git dependency). For crates.io publishing of gtmd,
+# ensure gtm-core is published/available as required by the release process.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

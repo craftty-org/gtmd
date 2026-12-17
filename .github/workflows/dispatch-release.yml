@@ -2,7 +2,7 @@ name: Dispatch Release to automata
 
 on:
   push:
-    branches: ["dev"]
+    branches: ["main"]
     tags: ["v*.*.*"]
   workflow_dispatch:
     inputs:

@@ -32,13 +32,8 @@ pulseaudio = ["gtm-core/pulseaudio"]
 debug-fail = ["gtm-core/debug-fail"]
 
 [dependencies]
-# Versioned as well as pathed, because `cargo publish` refuses a path-only
-# dependency: without it this crate cannot be published at all, which is how
-# `gtmd` sat on crates.io at 0.2.83 while `gtm` moved to 0.2.84. `scripts/build/
-# check-versions.sh` checks the two version strings in CI and in the release
-# tag job; `publish.sh` checks again before it uploads anything.
-# Depends on the shared gtm-core repo (git dependency, not published as a crate).
-# For local co-development, override with:
+# Depends on the shared gtm-core repo (git dependency). For local co-development,
+# override with:
 # [patch."https://github.com/craftty-org/gtm-core"]
 # gtm-core = { path = "../gtm-core" }
 gtm-core = { git = "https://github.com/craftty-org/gtm-core" }
