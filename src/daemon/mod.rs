@@ -957,6 +957,10 @@ impl Cmd {
         }
         let icy_slot = inner.icy_title.clone();
         let cache_dir = inner.config.cache_dir.clone();
+        {
+            let mut state = inner.state.write().await;
+            state.status = PlaybackStatus::Connecting;
+        }
         let dur = {
             // The transport goes to the mixer as a reader, not as a decoded
             // source. Decoding it on the output callback meant every network

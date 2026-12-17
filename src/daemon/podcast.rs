@@ -65,6 +65,17 @@ impl Podcast {
 
     pub async fn feeds(inner: &Arc<DaemonInner>) -> Result<DaemonRes, CoreError> {
         let feeds = inner.podcast.lock().await.feeds();
+        // Return cached feeds immediately; refresh lazily in the background so
+        // the next open sees updates without blocking the client.
+        let inner_bg = Arc::clone(inner);
+        tokio::spawn(async move {
+            let ids = inner_bg.podcast.lock().await.feed_ids();
+            for id in ids {
+                if let Err(e) = refresh_unlocked(&inner_bg, &id).await {
+                    warn!("lazy refresh podcast feed {id}: {e}");
+                }
+            }
+        });
         Ok(DaemonRes::PodcastFeedsRes { feeds })
     }
 
@@ -104,12 +115,18 @@ impl Podcast {
     }
 
     pub async fn episodes(inner: &Arc<DaemonInner>, feed_id: &str) -> Result<DaemonRes, CoreError> {
-        // Ensure the feed is loaded and its episodes are available.
-        // If the episodes cache is empty for this feed, refresh it. The fetch
-        // runs outside the lock: one slow feed used to starve the whole UI.
-        if !inner.podcast.lock().await.has_episodes(feed_id)
-            && let Err(e) = refresh_unlocked(inner, feed_id).await
-        {
+        // Return cached episodes immediately when available, then refresh lazily
+        // in the background so the next open sees updates without blocking the UI.
+        let has_cached = inner.podcast.lock().await.has_episodes(feed_id);
+        if has_cached {
+            let feed_id_owned = feed_id.to_string();
+            let inner_bg = Arc::clone(inner);
+            tokio::spawn(async move {
+                if let Err(e) = refresh_unlocked(&inner_bg, &feed_id_owned).await {
+                    warn!("lazy refresh episodes for {feed_id_owned}: {e}");
+                }
+            });
+        } else if let Err(e) = refresh_unlocked(inner, feed_id).await {
             warn!("refresh episodes for {feed_id}: {e}");
         }
         let res = match inner.podcast.lock().await.episodes(feed_id) {

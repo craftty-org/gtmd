@@ -529,7 +529,7 @@ fn dig<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
 /// one arrive as the same character and need the same treatment.
 fn text(value: Option<&Value>) -> Option<String> {
     match value? {
-        Value::String(s) => Some(unmojibake(s.trim())),
+        Value::String(s) => Some(decode_html_entities(&unmojibake(s.trim()))),
         Value::Number(n) => Some(n.to_string()),
         Value::Object(map) => map
             .get("name")
@@ -646,6 +646,49 @@ fn cp1252_byte(c: char) -> Option<u8> {
 /// to a lone `93`, `€100` to a lone `80`, each invalid on its own — so the
 /// repair declines and the original is returned. Only text that really is
 /// misread produces valid UTF-8, and that is exactly what should be rewritten.
+fn decode_html_entities(s: &str) -> String {
+    if !s.contains('&') {
+        return s.to_string();
+    }
+    let mut out = s
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&nbsp;", " ")
+        .replace("&#39;", "'")
+        .replace("&ndash;", "–")
+        .replace("&mdash;", "—");
+    // Numeric entities.
+    let mut decoded = String::with_capacity(out.len());
+    let bytes = out.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'&' && i + 2 < bytes.len() && bytes[i + 1] == b'#' {
+            let mut j = i + 2;
+            let hex = j < bytes.len() && (bytes[j] == b'x' || bytes[j] == b'X');
+            if hex { j += 1; }
+            let start = j;
+            while j < bytes.len() && (bytes[j] as char).is_ascii_alphanumeric() { j += 1; }
+            if j > start && j < bytes.len() && bytes[j] == b';' {
+                let num = std::str::from_utf8(&bytes[start..j]).unwrap_or("");
+                let code = if hex { u32::from_str_radix(num, 16).ok() } else { num.parse::<u32>().ok() };
+                if let Some(ch) = code.and_then(char::from_u32) {
+                    decoded.push(ch);
+                    i = j + 1;
+                    continue;
+                }
+            }
+        }
+        let c = out[i..].chars().next().unwrap();
+        decoded.push(c);
+        i += c.len_utf8();
+    }
+    let _ = std::mem::replace(&mut out, String::new());
+    decoded
+}
+
 fn unmojibake(s: &str) -> String {
     fn once(s: &str) -> Option<String> {
         let bytes: Vec<u8> = s.chars().map(cp1252_byte).collect::<Option<Vec<u8>>>()?;

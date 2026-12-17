@@ -1227,13 +1227,13 @@ fn parse_feed(raw: &str, feed_url: &str) -> Result<ParsedFeed, String> {
                     && field == "title"
                     && (in_channel || is_atom)
                 {
-                    title = t.decode().unwrap_or_default().trim().to_string();
+                    title = decode_entities(&t.decode().unwrap_or_default());
                 } else if let Some(field) = stack.last()
                     && field == "description"
                     && (in_channel || is_atom)
                     && (description.is_empty() || !is_atom)
                 {
-                    description = t.decode().unwrap_or_default().trim().to_string();
+                    description = decode_entities(&t.decode().unwrap_or_default());
                 } else if let Some(field) = stack.last()
                     && (field == "logo" || field == "icon" || field == "image")
                     && (in_channel || is_atom)
@@ -1381,12 +1381,12 @@ fn apply_field(ep: &mut ParsedEpisode, field: &str, text: &str) {
     match field {
         "title" => {
             if ep.title.is_empty() {
-                ep.title = text.to_string();
+                ep.title = decode_entities(text);
             }
         }
         "guid" | "id" => {
             if ep.id.is_empty() {
-                ep.id = text.to_string();
+                ep.id = decode_entities(text);
             }
         }
         "duration" => {
@@ -1400,7 +1400,7 @@ fn apply_field(ep: &mut ParsedEpisode, field: &str, text: &str) {
             }
         }
         "description" | "summary" | "subtitle" if ep.description.is_empty() => {
-            ep.description = text.to_string();
+            ep.description = decode_entities(text);
         }
         _ => {}
     }
