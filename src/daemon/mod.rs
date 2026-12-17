@@ -972,8 +972,9 @@ impl Cmd {
                 if live {
                     open_remote_stream(&url, live, Some(icy_slot))
                 } else {
-                    crate::remote::open_cached_stream(&url, &cache_dir)
-                        .map_err(|e| gtm_core::audio::AudioError::DecodeError(format!("stream {url}: {e}")))
+                    crate::remote::open_cached_stream(&url, &cache_dir).map_err(|e| {
+                        gtm_core::audio::AudioError::DecodeError(format!("stream {url}: {e}"))
+                    })
                 }
             })
             .await
@@ -5046,8 +5047,9 @@ impl Daemon {
                 if live {
                     open_remote_stream(&open_url, live, None)
                 } else {
-                    crate::remote::open_cached_stream(&open_url, &cache_dir)
-                        .map_err(|e| gtm_core::audio::AudioError::DecodeError(format!("stream {open_url}: {e}")))
+                    crate::remote::open_cached_stream(&open_url, &cache_dir).map_err(|e| {
+                        gtm_core::audio::AudioError::DecodeError(format!("stream {open_url}: {e}"))
+                    })
                 }
             })
             .await

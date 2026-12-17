@@ -152,7 +152,9 @@ fn chart_paths_parse_as_charts_and_keep_the_whole_url() {
 /// the constants are strings.
 #[test]
 fn source_follows_the_path_not_the_vocabulary() {
-    use gtm_core::shared::{SRC_CHART, SRC_LOCAL, SRC_PODCAST, SRC_PROVIDER, SRC_RADIO, SRC_SPOTIFY};
+    use gtm_core::shared::{
+        SRC_CHART, SRC_LOCAL, SRC_PODCAST, SRC_PROVIDER, SRC_RADIO, SRC_SPOTIFY,
+    };
 
     assert_eq!(source_for_path("spotify:track:abc"), SRC_SPOTIFY);
     assert_eq!(source_for_path("radio://uuid/Station Name"), SRC_RADIO);

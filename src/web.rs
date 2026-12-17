@@ -118,7 +118,13 @@ async fn handle(inner: &DaemonInner, mut stream: tokio::net::TcpStream) -> std::
                 t.and_then(|t| t.cover_path.clone()),
             )
         };
-        return serve_cover(&mut stream, method == "HEAD", cover_url.as_deref(), cover_path.as_deref()).await;
+        return serve_cover(
+            &mut stream,
+            method == "HEAD",
+            cover_url.as_deref(),
+            cover_path.as_deref(),
+        )
+        .await;
     }
 
     let (code, content_type, body) = {
@@ -155,7 +161,13 @@ async fn serve_cover(
         let path = std::path::Path::new(path);
         if path.is_file() {
             if let Ok(bytes) = std::fs::read(path) {
-                let ct = match path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase().as_str() {
+                let ct = match path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .unwrap_or("")
+                    .to_ascii_lowercase()
+                    .as_str()
+                {
                     "png" => "image/png",
                     "webp" => "image/webp",
                     "gif" => "image/gif",
@@ -233,7 +245,10 @@ fn reply(method: &str, path: &str, state: &DaemonState) -> (u16, &'static str, V
                 // A live stream has no end, so there is no countdown to report
                 // rather than one that never reaches zero.
                 remaining: (t.duration > 0.0).then(|| (t.duration - state.time_pos).max(0.0)),
-                cover_url: t.cover_url.as_deref().filter(|u| u.starts_with("http://") || u.starts_with("https://")),
+                cover_url: t
+                    .cover_url
+                    .as_deref()
+                    .filter(|u| u.starts_with("http://") || u.starts_with("https://")),
                 cover: has_cover.then_some("/cover"),
             });
             let status = Status {
@@ -343,7 +358,18 @@ mod tests {
         let obj = v.as_object().unwrap();
         let mut keys: Vec<&str> = obj.keys().map(String::as_str).collect();
         keys.sort();
-        assert_eq!(keys, ["buffering", "playing", "repeat", "shuffle", "status", "track", "volume"]);
+        assert_eq!(
+            keys,
+            [
+                "buffering",
+                "playing",
+                "repeat",
+                "shuffle",
+                "status",
+                "track",
+                "volume"
+            ]
+        );
         let t = obj["track"].as_object().unwrap();
         let mut tk: Vec<&str> = t.keys().map(String::as_str).collect();
         tk.sort();

@@ -49,7 +49,9 @@ impl DeferredMixer {
         // cell now holds a mixer.
         let _ = self.inner.set(b);
         self.inner.get().map(|b| &**b).ok_or_else(|| {
-            gtm_core::audio::AudioError::OutputError("deferred mixer initialised but missing".into())
+            gtm_core::audio::AudioError::OutputError(
+                "deferred mixer initialised but missing".into(),
+            )
         })
     }
 
@@ -59,7 +61,9 @@ impl DeferredMixer {
             let _ = self.inner.set(b);
         }
         self.inner.get_mut().ok_or_else(|| {
-            gtm_core::audio::AudioError::OutputError("deferred mixer initialised but missing".into())
+            gtm_core::audio::AudioError::OutputError(
+                "deferred mixer initialised but missing".into(),
+            )
         })
     }
 }

@@ -33,7 +33,9 @@ use tracing::{debug, info, warn};
 use gtm_core::shared::secret::{
     SPOTIFY_CLIENT_ID, SPOTIFY_STREAM_KEY, SPOTIFY_TOKEN_KEY, delete_secret, get_secret, set_secret,
 };
-use gtm_core::shared::spotify::{LIBRESPOT_CLIENT_ID, SpotifyPlaylist, SpotifyStatus, SpotifyTrack};
+use gtm_core::shared::spotify::{
+    LIBRESPOT_CLIENT_ID, SpotifyPlaylist, SpotifyStatus, SpotifyTrack,
+};
 
 use api::{pick_largest_image, track_from_playable};
 
