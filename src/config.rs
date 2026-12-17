@@ -10,7 +10,9 @@ use std::path::PathBuf;
 use clap::Parser;
 
 use crate::cover::CoverProvider;
-use gtm_core::shared::{is_termux, resolve_command_socket, resolve_pulse_socket, termux_music_dirs};
+use gtm_core::shared::{
+    is_termux, resolve_command_socket, resolve_pulse_socket, termux_music_dirs,
+};
 use serde::{Deserialize, Serialize};
 
 /// Default loopback port for the status endpoint.
@@ -271,7 +273,8 @@ impl DaemonConfig {
         let discord_id = gtm_core::shared::config::discord_id(toml.as_ref());
         // Absent means no, which is the safe reading: a config written by an
         // older build has no opinion, and the older behaviour was not to play.
-        let resume_on_start = gtm_core::shared::config::bool_or(toml.as_ref(), "resume_on_start", false);
+        let resume_on_start =
+            gtm_core::shared::config::bool_or(toml.as_ref(), "resume_on_start", false);
         let allow_delete_files =
             gtm_core::shared::config::bool_or(toml.as_ref(), "allow_delete_files", true);
         let duck_notifications =
