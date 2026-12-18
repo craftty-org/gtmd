@@ -157,10 +157,8 @@ impl LibrespotSink for ChannelSink {
         let samples = packet
             .samples()
             .map_err(|e| SinkError::OnWrite(e.to_string()))?;
-        let mut buf = Vec::with_capacity(samples.len());
-        for sample in samples {
-            buf.push((*sample as f32).clamp(-1.0, 1.0));
-        }
+        let mut buf: Vec<f32> = samples.iter().map(|sample| *sample as f32).collect();
+        crate::dsp::audio::soft_clip_f32(&mut buf);
         // Snapshot the target under a short lock, then wait outside of it so a
         // full queue never blocks target swaps or event handling.
         let target = self.0.lock().unwrap().clone();
