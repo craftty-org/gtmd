@@ -126,10 +126,10 @@ use ipc_transport::{IpcListener, IpcStream};
 use tokio::sync::{RwLock, broadcast, mpsc};
 use tracing::{debug, error, info, warn};
 
+use crate::palette::{from_hex, palette_hex};
 use gtm_core::shared::paths::resolve_pid_file;
 use gtm_core::shared::reactive::ReactivePalette;
 use gtm_core::shared::theme::ReactiveTheme;
-use crate::palette::{from_hex, palette_hex};
 
 use crate::config::AudioBackendKind;
 use base64::Engine;
@@ -840,13 +840,11 @@ impl Cmd {
             // can never stall the output callback, and the ring primes before
             // this returns so "playing" means audio exists. The outgoing player
             // is stopped inside this call only after the new ring is primed.
-            if let Err(e) =
-                mixer.load_active_stream(
-                    crate::dsp::audio::soft_clip_boxed(Box::new(source)),
-                    start_pos,
-                    duration_hint.unwrap_or(0.0),
-                )
-            {
+            if let Err(e) = mixer.load_active_stream(
+                crate::dsp::audio::soft_clip_boxed(Box::new(source)),
+                start_pos,
+                duration_hint.unwrap_or(0.0),
+            ) {
                 return Self::play_failed(inner, format!("spotify stream: {e}")).await;
             }
             if trick {

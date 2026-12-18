@@ -7,12 +7,7 @@ pub fn rgba_to_rgb_filter(input_rgba: &[u8], out_rgb: &mut [u8], min_alpha: u8) 
     }
     #[cfg(gtmd_asm_native)]
     unsafe {
-        super::gtmd_rgba_to_rgb_filter(
-            input_rgba.as_ptr(),
-            pixels,
-            out_rgb.as_mut_ptr(),
-            min_alpha,
-        )
+        super::gtmd_rgba_to_rgb_filter(input_rgba.as_ptr(), pixels, out_rgb.as_mut_ptr(), min_alpha)
     }
     #[cfg(not(gtmd_asm_native))]
     {
@@ -35,7 +30,12 @@ pub fn rgb_to_hsv(r: u8, g: u8, b: u8) -> [f32; 3] {
     #[cfg(gtmd_asm_native)]
     unsafe {
         let mut out = [0.0f32; 3];
-        super::gtmd_rgb_to_hsv(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, out.as_mut_ptr());
+        super::gtmd_rgb_to_hsv(
+            r as f32 / 255.0,
+            g as f32 / 255.0,
+            b as f32 / 255.0,
+            out.as_mut_ptr(),
+        );
         // asm returns h in degrees 0..360, s,v 0..1
         out
     }
@@ -69,7 +69,6 @@ pub fn hue_distance(a: f32, b: f32) -> f32 {
         if d > 180.0 { 360.0 - d } else { d }
     }
 }
-
 
 #[cfg(not(gtmd_asm_native))]
 fn rgb_to_hsv_fallback(r: u8, g: u8, b: u8) -> [f32; 3] {
@@ -114,44 +113,68 @@ fn hsv_to_rgb_fallback(h: f32, s: f32, v: f32) -> [u8; 3] {
 
 pub fn rgb_bucket_avg(rgb: &[u8]) -> [u8; 3] {
     let count = rgb.len() / 3;
-    if count == 0 { return [0, 0, 0]; }
+    if count == 0 {
+        return [0, 0, 0];
+    }
     let mut out = [0u8; 3];
     #[cfg(gtmd_asm_native)]
-    unsafe { super::gtmd_rgb_bucket_avg(rgb.as_ptr(), count, out.as_mut_ptr()); }
+    unsafe {
+        super::gtmd_rgb_bucket_avg(rgb.as_ptr(), count, out.as_mut_ptr());
+    }
     #[cfg(not(gtmd_asm_native))]
     {
-        let mut r = 0u64; let mut g = 0u64; let mut b = 0u64;
-        for i in 0..count { r += rgb[i*3] as u64; g += rgb[i*3+1] as u64; b += rgb[i*3+2] as u64; }
-        out = [(r / count as u64) as u8, (g / count as u64) as u8, (b / count as u64) as u8];
+        let mut r = 0u64;
+        let mut g = 0u64;
+        let mut b = 0u64;
+        for i in 0..count {
+            r += rgb[i * 3] as u64;
+            g += rgb[i * 3 + 1] as u64;
+            b += rgb[i * 3 + 2] as u64;
+        }
+        out = [
+            (r / count as u64) as u8,
+            (g / count as u64) as u8,
+            (b / count as u64) as u8,
+        ];
     }
     out
 }
 
 pub fn rgb_channel_range(rgb: &[u8]) -> ([u8; 3], [u8; 3]) {
     let count = rgb.len() / 3;
-    if count == 0 { return ([0;3], [0;3]); }
+    if count == 0 {
+        return ([0; 3], [0; 3]);
+    }
     let mut min = [0u8; 3];
     let mut max = [0u8; 3];
     #[cfg(gtmd_asm_native)]
-    unsafe { super::gtmd_rgb_channel_range(rgb.as_ptr(), count, min.as_mut_ptr(), max.as_mut_ptr()); }
+    unsafe {
+        super::gtmd_rgb_channel_range(rgb.as_ptr(), count, min.as_mut_ptr(), max.as_mut_ptr());
+    }
     #[cfg(not(gtmd_asm_native))]
     {
-        min = [255,255,255];
+        min = [255, 255, 255];
         for i in 0..count {
-            for c in 0..3 { let v = rgb[i*3+c]; min[c]=min[c].min(v); max[c]=max[c].max(v); }
+            for c in 0..3 {
+                let v = rgb[i * 3 + c];
+                min[c] = min[c].min(v);
+                max[c] = max[c].max(v);
+            }
         }
     }
     (min, max)
 }
 
-pub fn color_dist2_u8(a: [u8;3], b: [u8;3]) -> u32 {
+pub fn color_dist2_u8(a: [u8; 3], b: [u8; 3]) -> u32 {
     #[cfg(gtmd_asm_native)]
-    unsafe { super::gtmd_color_dist2_u8(a[0],a[1],a[2],b[0],b[1],b[2]) }
+    unsafe {
+        super::gtmd_color_dist2_u8(a[0], a[1], a[2], b[0], b[1], b[2])
+    }
     #[cfg(not(gtmd_asm_native))]
     {
         let dr = a[0] as i32 - b[0] as i32;
         let dg = a[1] as i32 - b[1] as i32;
         let db = a[2] as i32 - b[2] as i32;
-        (dr*dr + dg*dg + db*db) as u32
+        (dr * dr + dg * dg + db * db) as u32
     }
 }

@@ -49,7 +49,6 @@ fn soft_clip_scalar(x: f32) -> f32 {
     }
 }
 
-
 /// Peak absolute value.
 pub fn peak_f32(buf: &[f32]) -> f32 {
     if buf.is_empty() {
@@ -159,12 +158,18 @@ impl rodio::Source for SoftClipSource {
 /// Mix src into dst: dst[i] += src[i] * gain.
 pub fn mix_scaled_f32(dst: &mut [f32], src: &[f32], gain: f32) {
     let len = dst.len().min(src.len());
-    if len == 0 { return; }
+    if len == 0 {
+        return;
+    }
     #[cfg(gtmd_asm_native)]
-    unsafe { super::gtmd_mix_scaled_f32(dst.as_mut_ptr(), src.as_ptr(), len, gain); }
+    unsafe {
+        super::gtmd_mix_scaled_f32(dst.as_mut_ptr(), src.as_ptr(), len, gain);
+    }
     #[cfg(not(gtmd_asm_native))]
     {
-        for i in 0..len { dst[i] += src[i] * gain; }
+        for i in 0..len {
+            dst[i] += src[i] * gain;
+        }
     }
 }
 
@@ -172,24 +177,36 @@ pub fn mix_scaled_f32(dst: &mut [f32], src: &[f32], gain: f32) {
 pub fn downmix_stereo_f32(src: &[f32]) -> Vec<f32> {
     let frames = src.len() / 2;
     let mut dst = vec![0.0f32; frames];
-    if frames == 0 { return dst; }
+    if frames == 0 {
+        return dst;
+    }
     #[cfg(gtmd_asm_native)]
-    unsafe { super::gtmd_downmix_stereo_f32(src.as_ptr(), frames, dst.as_mut_ptr()); }
+    unsafe {
+        super::gtmd_downmix_stereo_f32(src.as_ptr(), frames, dst.as_mut_ptr());
+    }
     #[cfg(not(gtmd_asm_native))]
     {
-        for i in 0..frames { dst[i] = 0.5 * (src[i * 2] + src[i * 2 + 1]); }
+        for i in 0..frames {
+            dst[i] = 0.5 * (src[i * 2] + src[i * 2 + 1]);
+        }
     }
     dst
 }
 
 /// Apply a linear fade ramp in place over interleaved frames.
 pub fn apply_fade_f32(buf: &mut [f32], channels: usize, start_gain: f32, end_gain: f32) {
-    if buf.is_empty() || channels == 0 { return; }
+    if buf.is_empty() || channels == 0 {
+        return;
+    }
     let frames = buf.len() / channels;
-    if frames == 0 { return; }
+    if frames == 0 {
+        return;
+    }
     let step = (end_gain - start_gain) / frames as f32;
     #[cfg(gtmd_asm_native)]
-    unsafe { super::gtmd_apply_fade_f32(buf.as_mut_ptr(), frames, channels, start_gain, step); }
+    unsafe {
+        super::gtmd_apply_fade_f32(buf.as_mut_ptr(), frames, channels, start_gain, step);
+    }
     #[cfg(not(gtmd_asm_native))]
     {
         let mut g = start_gain;
@@ -219,7 +236,8 @@ mod tests {
         soft_clip_f32(&mut buf);
         assert!(buf.iter().all(|s| s.abs() <= 1.0));
         assert_eq!(buf[3], 0.0);
-        assert!(buf[2] > 0.0 && buf[2] < 0.8);
+        assert!(buf[4] > 0.0 && buf[4] < 0.8);
+        assert!(buf[2] < 0.0 && buf[2] > -0.8);
     }
 
     #[test]

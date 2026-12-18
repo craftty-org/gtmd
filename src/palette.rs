@@ -81,7 +81,11 @@ pub fn extract_palette(bytes: &[u8]) -> Option<ReactivePalette> {
     let secondary = secondary.unwrap_or_else(|| fallback(primary));
     let tertiary = tertiary.unwrap_or_else(|| fallback(secondary));
 
-    Some(ReactivePalette { primary, secondary, tertiary })
+    Some(ReactivePalette {
+        primary,
+        secondary,
+        tertiary,
+    })
 }
 
 /// Simple median-cut quantization over packed RGB pixels.
@@ -143,13 +147,17 @@ fn quantize(pixels: &[u8], max_colors: usize) -> Vec<[u8; 3]> {
 fn avg_color(bucket: &[[u8; 3]]) -> [u8; 3] {
     // Use ASM-backed bucket average over packed RGB.
     let mut flat = Vec::with_capacity(bucket.len() * 3);
-    for p in bucket { flat.extend_from_slice(p); }
+    for p in bucket {
+        flat.extend_from_slice(p);
+    }
     crate::dsp::color::rgb_bucket_avg(&flat)
 }
 
 fn channel_range(bucket: &[[u8; 3]]) -> (u8, usize) {
     let mut flat = Vec::with_capacity(bucket.len() * 3);
-    for p in bucket { flat.extend_from_slice(p); }
+    for p in bucket {
+        flat.extend_from_slice(p);
+    }
     let (min, max) = crate::dsp::color::rgb_channel_range(&flat);
     let mut best_ch = 0usize;
     let mut best_range = 0u8;
@@ -181,8 +189,12 @@ mod tests {
     fn quantize_basic() {
         // mostly red image
         let mut px = Vec::new();
-        for _ in 0..100 { px.extend_from_slice(&[200, 20, 20]); }
-        for _ in 0..20 { px.extend_from_slice(&[20, 20, 200]); }
+        for _ in 0..100 {
+            px.extend_from_slice(&[200, 20, 20]);
+        }
+        for _ in 0..20 {
+            px.extend_from_slice(&[20, 20, 200]);
+        }
         let pal = quantize(&px, 4);
         assert!(!pal.is_empty());
         assert!(pal[0][0] > pal[0][2]);
