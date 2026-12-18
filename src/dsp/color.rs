@@ -7,12 +7,12 @@ pub fn rgba_to_rgb_filter(input_rgba: &[u8], out_rgb: &mut [u8], min_alpha: u8) 
     }
     #[cfg(gtmd_asm_native)]
     unsafe {
-        return super::gtmd_rgba_to_rgb_filter(
+        super::gtmd_rgba_to_rgb_filter(
             input_rgba.as_ptr(),
             pixels,
             out_rgb.as_mut_ptr(),
             min_alpha,
-        );
+        )
     }
     #[cfg(not(gtmd_asm_native))]
     {
@@ -37,7 +37,7 @@ pub fn rgb_to_hsv(r: u8, g: u8, b: u8) -> [f32; 3] {
         let mut out = [0.0f32; 3];
         super::gtmd_rgb_to_hsv(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, out.as_mut_ptr());
         // asm returns h in degrees 0..360, s,v 0..1
-        return out;
+        out
     }
     #[cfg(not(gtmd_asm_native))]
     {
@@ -50,7 +50,7 @@ pub fn hsv_to_rgb(h: f32, s: f32, v: f32) -> [u8; 3] {
     unsafe {
         let mut out = [0u8; 3];
         super::gtmd_hsv_to_rgb(h, s, v, out.as_mut_ptr());
-        return out;
+        out
     }
     #[cfg(not(gtmd_asm_native))]
     {
@@ -61,7 +61,7 @@ pub fn hsv_to_rgb(h: f32, s: f32, v: f32) -> [u8; 3] {
 pub fn hue_distance(a: f32, b: f32) -> f32 {
     #[cfg(gtmd_asm_native)]
     unsafe {
-        return super::gtmd_hue_distance(a, b);
+        super::gtmd_hue_distance(a, b)
     }
     #[cfg(not(gtmd_asm_native))]
     {
@@ -146,7 +146,7 @@ pub fn rgb_channel_range(rgb: &[u8]) -> ([u8; 3], [u8; 3]) {
 
 pub fn color_dist2_u8(a: [u8;3], b: [u8;3]) -> u32 {
     #[cfg(gtmd_asm_native)]
-    unsafe { return super::gtmd_color_dist2_u8(a[0],a[1],a[2],b[0],b[1],b[2]); }
+    unsafe { super::gtmd_color_dist2_u8(a[0],a[1],a[2],b[0],b[1],b[2]) }
     #[cfg(not(gtmd_asm_native))]
     {
         let dr = a[0] as i32 - b[0] as i32;

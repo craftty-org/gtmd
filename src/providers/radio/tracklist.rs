@@ -693,7 +693,7 @@ fn decode_html_entities(s: &str) -> String {
         decoded.push(c);
         i += c.len_utf8();
     }
-    let _ = std::mem::replace(&mut out, String::new());
+    let _ = std::mem::take(&mut out);
     decoded
 }
 

@@ -57,7 +57,7 @@ pub fn peak_f32(buf: &[f32]) -> f32 {
     }
     #[cfg(gtmd_asm_native)]
     unsafe {
-        return super::gtmd_peak_f32(buf.as_ptr(), buf.len());
+        super::gtmd_peak_f32(buf.as_ptr(), buf.len())
     }
     #[cfg(not(gtmd_asm_native))]
     {

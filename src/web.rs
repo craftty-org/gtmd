@@ -159,42 +159,42 @@ async fn serve_cover(
     // to the remote cover URL. Never expose filesystem paths in headers/body.
     if let Some(path) = cover_path {
         let path = std::path::Path::new(path);
-        if path.is_file() {
-            if let Ok(bytes) = std::fs::read(path) {
-                let ct = match path
-                    .extension()
-                    .and_then(|e| e.to_str())
-                    .unwrap_or("")
-                    .to_ascii_lowercase()
-                    .as_str()
-                {
-                    "png" => "image/png",
-                    "webp" => "image/webp",
-                    "gif" => "image/gif",
-                    _ => "image/jpeg",
-                };
-                let head = format!(
-                    "HTTP/1.1 200 OK\r\ncontent-type: {ct}\r\ncontent-length: {}\r\naccess-control-allow-origin: *\r\ncache-control: no-store\r\nconnection: close\r\n\r\n",
-                    bytes.len()
-                );
-                stream.write_all(head.as_bytes()).await?;
-                if !head_only {
-                    stream.write_all(&bytes).await?;
-                }
-                stream.flush().await?;
-                return Ok(());
-            }
-        }
-    }
-    if let Some(url) = cover_url {
-        if url.starts_with("http://") || url.starts_with("https://") {
+        if path.is_file()
+            && let Ok(bytes) = std::fs::read(path)
+        {
+            let ct = match path
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_ascii_lowercase()
+                .as_str()
+            {
+                "png" => "image/png",
+                "webp" => "image/webp",
+                "gif" => "image/gif",
+                _ => "image/jpeg",
+            };
             let head = format!(
-                "HTTP/1.1 302 Found\r\nlocation: {url}\r\ncontent-length: 0\r\naccess-control-allow-origin: *\r\ncache-control: no-store\r\nconnection: close\r\n\r\n"
+                "HTTP/1.1 200 OK\r\ncontent-type: {ct}\r\ncontent-length: {}\r\naccess-control-allow-origin: *\r\ncache-control: no-store\r\nconnection: close\r\n\r\n",
+                bytes.len()
             );
             stream.write_all(head.as_bytes()).await?;
+            if !head_only {
+                stream.write_all(&bytes).await?;
+            }
             stream.flush().await?;
             return Ok(());
         }
+    }
+    if let Some(url) = cover_url
+        && (url.starts_with("http://") || url.starts_with("https://"))
+    {
+        let head = format!(
+            "HTTP/1.1 302 Found\r\nlocation: {url}\r\ncontent-length: 0\r\naccess-control-allow-origin: *\r\ncache-control: no-store\r\nconnection: close\r\n\r\n"
+        );
+        stream.write_all(head.as_bytes()).await?;
+        stream.flush().await?;
+        return Ok(());
     }
     let body = b"no cover";
     let head = format!(

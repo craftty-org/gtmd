@@ -128,7 +128,7 @@ fn quantize(pixels: &[u8], max_colors: usize) -> Vec<[u8; 3]> {
         .filter(|b| !b.is_empty())
         .map(|b| (avg_color(&b), b.len()))
         .collect();
-    out.sort_by(|a, b| b.1.cmp(&a.1));
+    out.sort_by_key(|item| std::cmp::Reverse(item.1));
     // Avoid near-duplicate colors.
     let mut deduped: Vec<([u8; 3], usize)> = Vec::new();
     for (c, n) in out {
