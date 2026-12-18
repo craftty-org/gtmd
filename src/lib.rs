@@ -12,10 +12,13 @@ pub mod config;
 pub mod cover;
 pub mod daemon;
 pub mod deferred_mixer;
+pub mod dsp;
 #[cfg(unix)]
 pub mod discord;
 pub mod library;
 pub mod network;
+pub mod oauth;
+pub mod palette;
 pub mod providers;
 pub mod queue;
 pub mod remote;

@@ -127,8 +127,9 @@ use tokio::sync::{RwLock, broadcast, mpsc};
 use tracing::{debug, error, info, warn};
 
 use gtm_core::shared::paths::resolve_pid_file;
-use gtm_core::shared::reactive::{ReactivePalette, from_hex, palette_hex};
+use gtm_core::shared::reactive::ReactivePalette;
 use gtm_core::shared::theme::ReactiveTheme;
+use crate::palette::{from_hex, palette_hex};
 
 use crate::config::AudioBackendKind;
 use base64::Engine;
@@ -496,7 +497,7 @@ impl Cmd {
         // can keep sounding until the local source has been primed.
         let dur = {
             let mut mixer = inner.mixer.lock().await;
-            mixer.load_active_decoded(source, start_pos)?;
+            mixer.load_active_decoded(crate::dsp::audio::soft_clip_boxed(source), start_pos)?;
             mixer.duration()
         };
         // Stop librespot only after the incoming local source is ready. Doing
@@ -840,7 +841,11 @@ impl Cmd {
             // this returns so "playing" means audio exists. The outgoing player
             // is stopped inside this call only after the new ring is primed.
             if let Err(e) =
-                mixer.load_active_stream(Box::new(source), start_pos, duration_hint.unwrap_or(0.0))
+                mixer.load_active_stream(
+                    crate::dsp::audio::soft_clip_boxed(Box::new(source)),
+                    start_pos,
+                    duration_hint.unwrap_or(0.0),
+                )
             {
                 return Self::play_failed(inner, format!("spotify stream: {e}")).await;
             }
@@ -1474,7 +1479,7 @@ impl Cmd {
                 .map_err(|e| CoreError::Daemon(format!("decode: {e}")))?;
         {
             let mut mixer = inner.mixer.lock().await;
-            mixer.load_active_decoded(source, pos)?;
+            mixer.load_active_decoded(crate::dsp::audio::soft_clip_boxed(source), pos)?;
             mixer.play()?;
             if was_paused {
                 mixer.pause()?;
@@ -1550,7 +1555,11 @@ impl Cmd {
         };
         {
             let mut mixer = inner.mixer.lock().await;
-            mixer.load_active_stream(Box::new(source), pos, total_duration)?;
+            mixer.load_active_stream(
+                crate::dsp::audio::soft_clip_boxed(Box::new(source)),
+                pos,
+                total_duration,
+            )?;
             mixer.play()?;
             if was_paused {
                 mixer.pause()?;
@@ -5077,7 +5086,9 @@ impl Daemon {
                 };
                 let mut mixer = inner.mixer.lock().await;
                 if inner.play_session.load(Ordering::Acquire) != session
-                    || mixer.load_standby_decoded(source).is_err()
+                    || mixer
+                        .load_standby_decoded(crate::dsp::audio::soft_clip_boxed(source))
+                        .is_err()
                 {
                     return false;
                 }
@@ -5363,7 +5374,7 @@ impl Daemon {
             Ok(DaemonRes::SpotifyOauthStarted { url }) => {
                 // Opened here rather than left to the TUI: there is no picker
                 // waiting on this one, so nobody would ever see the URL.
-                if !gtm_core::oauth::open_browser(&url).await {
+                if !crate::oauth::open_browser(&url).await {
                     warn!(
                         "spotify: could not open a browser for the new grant — authorize at {url}"
                     );

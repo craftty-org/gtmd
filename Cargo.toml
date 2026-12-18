@@ -81,5 +81,6 @@ walkdir = "2"
 bincode = "1"
 gtm-core = { git = "https://github.com/craftty-org/gtm-core", features = ["test-support"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }
+
 [patch.crates-io]
-vergen-gitcl = { path = "vendor/vergen-gitcl" }
+vergen-gitcl = { path = "tools/vergen-gitcl" }
