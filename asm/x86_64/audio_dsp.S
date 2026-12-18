@@ -138,3 +138,84 @@ function gtmd_peak_f32
 endfunc gtmd_peak_f32
 
 .section .note.GNU-stack,"",@progbits
+
+# void gtmd_mix_scaled_f32(float* dst, const float* src, size_t len, float gain)
+# rdi=dst, rsi=src, rdx=len, xmm0=gain
+function gtmd_mix_scaled_f32
+    test    %rdx, %rdx
+    je      2f
+    shufps  $0, %xmm0, %xmm0
+1:
+    cmp     $4, %rdx
+    jb      3f
+    movups  (%rdi), %xmm1
+    movups  (%rsi), %xmm2
+    mulps   %xmm0, %xmm2
+    addps   %xmm2, %xmm1
+    movups  %xmm1, (%rdi)
+    add     $16, %rdi
+    add     $16, %rsi
+    sub     $4, %rdx
+    jmp     1b
+3:
+    test    %rdx, %rdx
+    je      2f
+4:
+    movss   (%rsi), %xmm2
+    mulss   %xmm0, %xmm2
+    movss   (%rdi), %xmm1
+    addss   %xmm2, %xmm1
+    movss   %xmm1, (%rdi)
+    add     $4, %rdi
+    add     $4, %rsi
+    dec     %rdx
+    jne     4b
+2:
+    ret
+endfunc gtmd_mix_scaled_f32
+
+# void gtmd_downmix_stereo_f32(const float* src, size_t frames, float* dst)
+# rdi=src, rsi=frames, rdx=dst
+function gtmd_downmix_stereo_f32
+    test    %rsi, %rsi
+    je      2f
+    mov     $0x3f000000, %eax
+    movd    %eax, %xmm2
+1:
+    movss   (%rdi), %xmm0
+    addss   4(%rdi), %xmm0
+    mulss   %xmm2, %xmm0
+    movss   %xmm0, (%rdx)
+    add     $8, %rdi
+    add     $4, %rdx
+    dec     %rsi
+    jne     1b
+2:
+    ret
+endfunc gtmd_downmix_stereo_f32
+
+# void gtmd_apply_fade_f32(float* buf, size_t frames, size_t channels, float gain, float step)
+# rdi=buf, rsi=frames, rdx=channels, xmm0=gain, xmm1=step
+function gtmd_apply_fade_f32
+    test    %rsi, %rsi
+    je      3f
+1:
+    mov     %rdx, %rcx
+    mov     %rdi, %r8
+2:
+    test    %rcx, %rcx
+    je      4f
+    movss   (%r8), %xmm2
+    mulss   %xmm0, %xmm2
+    movss   %xmm2, (%r8)
+    add     $4, %r8
+    dec     %rcx
+    jmp     2b
+4:
+    mov     %r8, %rdi
+    addss   %xmm1, %xmm0
+    dec     %rsi
+    jne     1b
+3:
+    ret
+endfunc gtmd_apply_fade_f32

@@ -141,28 +141,17 @@ fn quantize(pixels: &[u8], max_colors: usize) -> Vec<[u8; 3]> {
 }
 
 fn avg_color(bucket: &[[u8; 3]]) -> [u8; 3] {
-    let mut r = 0u64;
-    let mut g = 0u64;
-    let mut b = 0u64;
-    for p in bucket {
-        r += p[0] as u64;
-        g += p[1] as u64;
-        b += p[2] as u64;
-    }
-    let n = bucket.len() as u64;
-    [(r / n) as u8, (g / n) as u8, (b / n) as u8]
+    // Use ASM-backed bucket average over packed RGB.
+    let mut flat = Vec::with_capacity(bucket.len() * 3);
+    for p in bucket { flat.extend_from_slice(p); }
+    crate::dsp::color::rgb_bucket_avg(&flat)
 }
 
 fn channel_range(bucket: &[[u8; 3]]) -> (u8, usize) {
-    let mut min = [255u8; 3];
-    let mut max = [0u8; 3];
-    for p in bucket {
-        for i in 0..3 {
-            min[i] = min[i].min(p[i]);
-            max[i] = max[i].max(p[i]);
-        }
-    }
-    let mut best_ch = 0;
+    let mut flat = Vec::with_capacity(bucket.len() * 3);
+    for p in bucket { flat.extend_from_slice(p); }
+    let (min, max) = crate::dsp::color::rgb_channel_range(&flat);
+    let mut best_ch = 0usize;
     let mut best_range = 0u8;
     for i in 0..3 {
         let r = max[i].saturating_sub(min[i]);
@@ -175,10 +164,7 @@ fn channel_range(bucket: &[[u8; 3]]) -> (u8, usize) {
 }
 
 fn color_dist2(a: [u8; 3], b: [u8; 3]) -> i32 {
-    let dr = a[0] as i32 - b[0] as i32;
-    let dg = a[1] as i32 - b[1] as i32;
-    let db = a[2] as i32 - b[2] as i32;
-    dr * dr + dg * dg + db * db
+    crate::dsp::color::color_dist2_u8(a, b) as i32
 }
 
 #[cfg(test)]

@@ -230,3 +230,81 @@ endfunc
 
 
     .section .note.GNU-stack,"",%progbits
+
+function gtmd_rgb_bucket_avg, export=1
+    // x0=rgb, x1=count, x2=out
+    mov     x3, #0
+    mov     x4, #0
+    mov     x5, #0
+    mov     x6, x1
+    cbz     x1, 2f
+1:
+    ldrb    w7, [x0]
+    ldrb    w8, [x0, #1]
+    ldrb    w9, [x0, #2]
+    add     x3, x3, x7
+    add     x4, x4, x8
+    add     x5, x5, x9
+    add     x0, x0, #3
+    subs    x1, x1, #1
+    b.ne    1b
+    udiv    x3, x3, x6
+    udiv    x4, x4, x6
+    udiv    x5, x5, x6
+2:
+    strb    w3, [x2]
+    strb    w4, [x2, #1]
+    strb    w5, [x2, #2]
+    ret
+endfunc
+
+function gtmd_rgb_channel_range, export=1
+    // x0=rgb, x1=count, x2=out_min, x3=out_max
+    mov     w4, #255
+    mov     w5, #255
+    mov     w6, #255
+    mov     w7, #0
+    mov     w8, #0
+    mov     w9, #0
+    cbz     x1, 2f
+1:
+    ldrb    w10, [x0]
+    ldrb    w11, [x0, #1]
+    ldrb    w12, [x0, #2]
+    cmp     w10, w4
+    csel    w4, w10, w4, lo
+    cmp     w11, w5
+    csel    w5, w11, w5, lo
+    cmp     w12, w6
+    csel    w6, w12, w6, lo
+    cmp     w10, w7
+    csel    w7, w10, w7, hi
+    cmp     w11, w8
+    csel    w8, w11, w8, hi
+    cmp     w12, w9
+    csel    w9, w12, w9, hi
+    add     x0, x0, #3
+    subs    x1, x1, #1
+    b.ne    1b
+2:
+    strb    w4, [x2]
+    strb    w5, [x2, #1]
+    strb    w6, [x2, #2]
+    strb    w7, [x3]
+    strb    w8, [x3, #1]
+    strb    w9, [x3, #2]
+    ret
+endfunc
+
+function gtmd_color_dist2_u8, export=1
+    // w0=r1,w1=g1,w2=b1,w3=r2,w4=g2,w5=b2
+    sub     w0, w0, w3
+    sub     w1, w1, w4
+    sub     w2, w2, w5
+    mul     w0, w0, w0
+    mul     w1, w1, w1
+    mul     w2, w2, w2
+    add     w0, w0, w1
+    add     w0, w0, w2
+    ret
+endfunc
