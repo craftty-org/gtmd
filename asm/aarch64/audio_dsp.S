@@ -108,7 +108,9 @@ function gtmd_peak_f32, export=1
     ret
 endfunc
 
-    .section .note.GNU-stack,"",%progbits
+    #ifdef __ELF__
+.section .note.GNU-stack,"",%progbits
+#endif
 
 function gtmd_mix_scaled_f32, export=1
     cbz     x2, 1f

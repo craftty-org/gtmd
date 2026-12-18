@@ -254,7 +254,9 @@ function gtmd_hue_distance
     ret
 endfunc gtmd_hue_distance
 
+#ifdef __ELF__
 .section .note.GNU-stack,"",@progbits
+#endif
 
 # void gtmd_rgb_bucket_avg(const uint8_t* rgb, size_t count, uint8_t* out)
 # rdi=rgb, rsi=count, rdx=out

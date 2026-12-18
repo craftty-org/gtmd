@@ -229,7 +229,9 @@ function gtmd_hue_distance, export=1
 endfunc
 
 
-    .section .note.GNU-stack,"",%progbits
+    #ifdef __ELF__
+.section .note.GNU-stack,"",%progbits
+#endif
 
 function gtmd_rgb_bucket_avg, export=1
     // x0=rgb, x1=count, x2=out

@@ -137,7 +137,9 @@ function gtmd_peak_f32
     ret
 endfunc gtmd_peak_f32
 
+#ifdef __ELF__
 .section .note.GNU-stack,"",@progbits
+#endif
 
 # void gtmd_mix_scaled_f32(float* dst, const float* src, size_t len, float gain)
 # rdi=dst, rsi=src, rdx=len, xmm0=gain
