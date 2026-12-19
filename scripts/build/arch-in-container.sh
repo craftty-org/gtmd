@@ -39,25 +39,19 @@ retry "pacman database sync" pacman -Syu --noconfirm
 # shellcheck disable=SC2086
 retry "pacman install" pacman -S --noconfirm --needed $PACMAN_PACKAGES
 
-cargo build --release -p gtm --features mpris
 cargo build --release -p gtmd --features mpris,youtube
 
 ./scripts/build/manpages.sh artifacts
-cargo build --release -p gtm --features mpris
-cargo build --release -p gtmd --features mpris,youtube --quiet
 ./scripts/build/completions.sh "$(pwd)/artifacts"
 
 root="gtmd-arch-${arch}"
 mkdir -p release-assets \
   "$root/bin" "$root/man/man1" "$root/completions" \
-  "$root/systemd" "$root/desktop" "$root/icons"
-cp target/release/gtm "$root/bin/"
+  "$root/systemd"
 cp target/release/gtmd "$root/bin/"
 cp artifacts/man/*.1 "$root/man/man1/"
 cp artifacts/completions/* "$root/completions/"
 cp dist/gtmd.service "$root/systemd/"
-cp dist/gtm.desktop "$root/desktop/"
-cp assets/gtm.svg "$root/icons/"
 cp LICENSE "$root/"
 cp install.sh uninstall.sh "$root/"
 tar czf "release-assets/gtmd-arch-${arch}.tar.gz" "$root"
@@ -70,28 +64,18 @@ mkdir -p stage/usr/bin \
   stage/usr/share/fish/vendor_completions.d \
   stage/usr/share/elvish/lib \
   stage/usr/share/powershell/Modules \
-  stage/usr/share/applications \
-  stage/usr/share/icons/hicolor/scalable/apps \
-  stage/usr/share/licenses/gtm
-cp target/release/gtm stage/usr/bin/
+  stage/usr/share/licenses/gtmd
 cp target/release/gtmd stage/usr/bin/
 cp dist/gtmd.service stage/usr/lib/systemd/user/
 cp artifacts/man/*.1 stage/usr/share/man/man1/
-cp artifacts/completions/gtm.bash stage/usr/share/bash-completion/completions/gtm
 cp artifacts/completions/gtmd.bash stage/usr/share/bash-completion/completions/gtmd
-cp artifacts/completions/_gtm stage/usr/share/zsh/site-functions/_gtm
 cp artifacts/completions/_gtmd stage/usr/share/zsh/site-functions/_gtmd
-cp artifacts/completions/gtm.fish stage/usr/share/fish/vendor_completions.d/
 cp artifacts/completions/gtmd.fish stage/usr/share/fish/vendor_completions.d/
-cp artifacts/completions/gtm.elv stage/usr/share/elvish/lib/
 cp artifacts/completions/gtmd.elv stage/usr/share/elvish/lib/
-cp artifacts/completions/gtm.ps1 stage/usr/share/powershell/Modules/
 cp artifacts/completions/gtmd.ps1 stage/usr/share/powershell/Modules/
-cp dist/gtm.desktop stage/usr/share/applications/
-cp assets/gtm.svg stage/usr/share/icons/hicolor/scalable/apps/
-cp LICENSE stage/usr/share/licenses/gtm/
+cp LICENSE stage/usr/share/licenses/gtmd/
 
 bash /work/scripts/build/arch-pkg.sh "$version" "$arch" stage \
-  "release-assets/gtm-${version}-${arch}.pkg.tar.zst"
+  "release-assets/gtmd-${version}-${arch}.pkg.tar.zst"
 
 echo "arch build complete: $(ls -1 release-assets)"
