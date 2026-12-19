@@ -19,7 +19,7 @@ cp -a %{gtmd_staging}/usr/* %{buildroot}/usr/
 %files
 %license /usr/share/licenses/gtmd/LICENSE
 %{_bindir}/gtmd
-%{_userunitdir}/gtmd.service
+/usr/lib/systemd/user/gtmd.service
 %{_mandir}/man1/gtmd.1*
 %{_mandir}/man1/gtmd-ipc.1*
 %{_datadir}/bash-completion/completions/gtmd
