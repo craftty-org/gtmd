@@ -201,20 +201,17 @@ endfunc gtmd_downmix_stereo_f32
 function gtmd_apply_fade_f32
     test    %rsi, %rsi
     je      3f
+    test    %rdx, %rdx
+    je      3f
 1:
     mov     %rdx, %rcx
-    mov     %rdi, %r8
 2:
-    test    %rcx, %rcx
-    je      4f
-    movss   (%r8), %xmm2
+    movss   (%rdi), %xmm2
     mulss   %xmm0, %xmm2
-    movss   %xmm2, (%r8)
-    add     $4, %r8
+    movss   %xmm2, (%rdi)
+    add     $4, %rdi
     dec     %rcx
-    jmp     2b
-4:
-    mov     %r8, %rdi
+    jne     2b
     addss   %xmm1, %xmm0
     dec     %rsi
     jne     1b

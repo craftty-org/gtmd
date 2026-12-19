@@ -10,6 +10,8 @@ fn main() {
     println!("cargo:rerun-if-changed=asm/x86_64/asm.S");
     println!("cargo:rerun-if-changed=asm/x86_64/audio_dsp.S");
     println!("cargo:rerun-if-changed=asm/x86_64/color_dsp.S");
+    println!("cargo:rerun-if-env-changed=CC");
+    println!("cargo:rerun-if-env-changed=AR");
     println!("cargo:rustc-check-cfg=cfg(gtmd_asm_native)");
     println!("cargo:rustc-check-cfg=cfg(gtmd_asm_fallback)");
 
@@ -37,6 +39,8 @@ fn main() {
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let mut objs = Vec::new();
+    let cc = env::var("CC").unwrap_or_else(|_| "cc".to_string());
+    let ar_tool = env::var("AR").unwrap_or_else(|_| "ar".to_string());
 
     for src in sources {
         let obj = out_dir.join(
@@ -46,26 +50,36 @@ fn main() {
                 .to_string_lossy()
                 .replace(".S", ".o"),
         );
-        let status = Command::new("cc")
+        let out = Command::new(&cc)
             .args(["-c", "-I", asm_dir, src, "-o"])
             .arg(&obj)
-            .status()
-            .expect("failed to invoke C compiler/assembler (cc)");
-        if !status.success() {
-            panic!("failed to assemble {src}");
+            .output()
+            .unwrap_or_else(|e| panic!("failed to invoke assembler '{cc}': {e}"));
+        if !out.status.success() {
+            panic!(
+                "failed to assemble {src} with {cc}\nstdout:\n{}\nstderr:\n{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            );
         }
         objs.push(obj);
     }
 
     let lib = out_dir.join("libgtmd_asm.a");
-    let mut ar = Command::new("ar");
-    ar.arg("crus").arg(&lib);
+    let mut ar_cmd = Command::new(&ar_tool);
+    ar_cmd.arg("crus").arg(&lib);
     for obj in &objs {
-        ar.arg(obj);
+        ar_cmd.arg(obj);
     }
-    let status = ar.status().expect("failed to invoke ar");
-    if !status.success() {
-        panic!("failed to create static asm archive");
+    let out = ar_cmd
+        .output()
+        .unwrap_or_else(|e| panic!("failed to invoke archiver '{ar_tool}': {e}"));
+    if !out.status.success() {
+        panic!(
+            "failed to create static asm archive with {ar_tool}\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 
     println!("cargo:rustc-link-search=native={}", out_dir.display());
