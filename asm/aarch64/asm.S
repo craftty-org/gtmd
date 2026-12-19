@@ -70,6 +70,23 @@ FUNC    .func   \name
     .endif
 .endm
 
+#ifdef __APPLE__
+/* Mach-O C symbols are prefixed with an underscore. */
+#undef function
+.macro function name, export=1, align=4
+    .macro endfunc
+        .purgem endfunc
+    .endm
+        .text
+        .align  \align
+    .if \export
+        .globl  _\name
+    .endif
+_\name:
+        AARCH64_VALID_CALL_TARGET
+.endm
+#endif
+
 .macro const name, align=4
     .macro endconst
 ELF     .size   \name, . - \name
