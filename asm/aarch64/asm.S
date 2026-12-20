@@ -71,8 +71,10 @@ FUNC    .func   \name
 .endm
 
 #ifdef __APPLE__
-/* Mach-O C symbols are prefixed with an underscore. */
-#undef function
+/* Mach-O C symbols are prefixed with an underscore. GAS macros are removed
+   with .purgem; #undef only drops preprocessor macros and leaves the
+   assembler macro defined, so redefining it errors out on Apple clang. */
+        .purgem function
 .macro function name, export=1, align=4
     .macro endfunc
         .purgem endfunc
