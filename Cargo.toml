@@ -82,5 +82,15 @@ bincode = "1"
 gtm-core = { git = "https://github.com/craftty-org/gtm-core", version = "0.3.0", features = ["test-support"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }
 
+[build-dependencies]
+# Pin vergen < 9.1: vergen 9.1 switched to vergen-lib ^9.1.0 while
+# vergen-gitcl 1.0.x (librespot-core's build dependency) requires both
+# vergen ^9.0.6 and vergen-lib ^0.1.6. Fresh resolution then contains two
+# incompatible vergen-lib versions and librespot-core's build script fails
+# (E0277), which breaks `cargo publish` verification. This unused direct
+# dependency constrains the shared resolver graph for gtmd and downstream
+# consumers alike; locally [patch.crates-io] still stubs vergen-gitcl out.
+vergen = { version = ">=9.0.6, <9.1.0", default-features = false }
+
 [patch.crates-io]
 vergen-gitcl = { path = "tools/vergen-gitcl" }
