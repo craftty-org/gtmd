@@ -45,7 +45,7 @@ for attempt in 1 2 3 4 5 6; do
     published=1
     break
   fi
-  if grep -q "failed to select a version for the requirement" <<<"${out}"; then
+  if grep -Eq "failed to select a version for the requirement|no matching package named|failed to prepare local package for uploading" <<<"${out}"; then
     echo "   · ${CRATE}: index propagation pending; retrying in 30 s (${attempt}/6)..."
     sleep 30
     continue
