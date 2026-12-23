@@ -66,7 +66,11 @@ pub fn hue_distance(a: f32, b: f32) -> f32 {
     #[cfg(not(gtmd_asm_native))]
     {
         let d = (a - b).abs() % 360.0;
-        if d > 180.0 { 360.0 - d } else { d }
+        if d > 180.0 {
+            360.0 - d
+        } else {
+            d
+        }
     }
 }
 

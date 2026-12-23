@@ -457,10 +457,7 @@ impl StreamManager {
         }
     }
 
-    /// URI currently loaded into the stream player, if any.
-    pub fn playing_uri(&self) -> Option<&str> {
-        self.current_uri.as_deref()
-    }
+
 
     fn clear_target(&self) {
         // Dropping the sender makes the rodio source drain its buffer and

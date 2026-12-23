@@ -75,9 +75,7 @@ impl ProviderConfig {
         self.section(id)?.get(key)?.as_bool()
     }
 
-    pub fn integer(&self, id: &str, key: &str) -> Option<i64> {
-        self.section(id)?.get(key)?.as_integer()
-    }
+
 }
 
 #[derive(Debug, Clone)]

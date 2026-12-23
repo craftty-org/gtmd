@@ -1945,8 +1945,6 @@ impl Cmd {
         snap.queue_cursor = cursor;
         if lite {
             snap.default_list.clear();
-            snap.audio_levels.clear();
-            snap.wave_samples.clear();
         }
         drop(state);
         Ok(DaemonRes::Status {
@@ -1958,10 +1956,9 @@ impl Cmd {
         Self::status_snapshot(inner, false).await
     }
 
-    /// Like [`get_status`] but drops `default_list` (the whole library) and
-    /// transient visualizer payloads from the returned state. The periodic
-    /// background refresh never needs them, so this avoids cloning/serializing
-    /// large buffers on every tick.
+    /// Like [`get_status`] but drops `default_list` (the whole library) from
+    /// the returned state. The periodic background refresh never needs it, so
+    /// this avoids cloning/serializing the library on every tick.
     pub async fn get_status_lite(inner: &DaemonInner) -> Result<DaemonRes, CoreError> {
         Self::status_snapshot(inner, true).await
     }
@@ -1975,8 +1972,6 @@ impl Cmd {
             let mut snap = st.clone();
             let (queue, cursor) = queue::visible(&st);
             snap.default_list.clear();
-            snap.audio_levels.clear();
-            snap.wave_samples.clear();
             snap.queue.clear();
             (snap, queue, cursor)
         };
@@ -2692,11 +2687,10 @@ impl Daemon {
             warn!("failed to write PID file: {e}");
         }
 
-        // Daemon → client event broadcast. Sized generously (4× the original
-        // 1024) because the visualizer alone bursts at ~60 Hz on top of
-        // position/notification traffic; the lagged-receiver path re-syncs to
-        // the newest event, but a small channel overflowed on busy sessions
-        // and forced frequent resyncs.
+        // Daemon → client event broadcast. Larger than the 1024 it started
+        // with: a receiver that falls behind (a busy session, a slow client)
+        // otherwise overflows the channel, and the lagged-receiver path then
+        // re-syncs to the newest event, which it was doing frequently.
         let (event_tx, _) = broadcast::channel::<DaemonEvent>(EVENT_CHANNEL_CAPACITY);
         let (req_tx, req_rx) = mpsc::unbounded_channel();
         let (internal_req_tx, internal_req_rx) = mpsc::unbounded_channel();
@@ -3278,8 +3272,6 @@ impl Daemon {
         const POLL_IDLE: Duration = Duration::from_millis(250);
         let mut poll_interval = tokio::time::interval(POLL_PLAYING);
         let mut save_interval = tokio::time::interval(Duration::from_secs(60));
-        let mut last_spectrum_tx = tokio::time::Instant::now();
-        let mut last_wave_tx = tokio::time::Instant::now();
         let mut last_started_path: Option<String> = None;
         loop {
             tokio::select! {
@@ -3306,58 +3298,6 @@ impl Daemon {
                         if last_started_path.as_deref() != Some(path.as_str()) {
                             last_started_path = Some(path);
                             Self::record_play(&self.inner, t).await;
-                        }
-                    }
-                    // Disable the visualizer (spectrum analysis + broadcast)
-                    // when no TUI client is connected to conserve CPU.
-                    if self.inner.active_clients.load(Ordering::Relaxed) > 0 {
-                        // Every source type now feeds the analyzer from its
-                        // decode thread, including remote providers, so the
-                        // mixer's own analysis is the single source of truth.
-                        let spectrum = {
-                            let mixer = self.inner.mixer.lock().await;
-                            mixer.current_spectrum()
-                        };
-                        {
-                            let mut state = self.inner.state.write().await;
-                            if spectrum.is_empty() {
-                                state.audio_levels.clear();
-                            } else {
-                                state.audio_levels = spectrum.clone();
-                            }
-                        }
-                        // Throttle visualizer spectrum broadcast to ~60 Hz.
-                        if !spectrum.is_empty()
-                            && last_spectrum_tx.elapsed() >= Duration::from_millis(16)
-                        {
-                            last_spectrum_tx = tokio::time::Instant::now();
-                            Self::push_event(
-                                &self.inner,
-                                DaemonEvent::SpectrumChanged { levels: spectrum },
-                            );
-                        }
-                        let (wave_samples, wave_stereo) = {
-                            let mixer = self.inner.mixer.lock().await;
-                            mixer.current_waveform()
-                        };
-                        {
-                            let mut state = self.inner.state.write().await;
-                            state.wave_samples = wave_samples.clone();
-                            state.wave_stereo = wave_stereo;
-                        }
-                        // Throttle visualizer waveform broadcast to ~30 Hz
-                        // (the oscilloscope window is ~93 ms; 30 Hz is ample).
-                        if !wave_samples.is_empty()
-                            && last_wave_tx.elapsed() >= Duration::from_millis(32)
-                        {
-                            last_wave_tx = tokio::time::Instant::now();
-                            Self::push_event(
-                                &self.inner,
-                                DaemonEvent::WaveformChanged {
-                                    samples: wave_samples,
-                                    stereo: wave_stereo,
-                                },
-                            );
                         }
                     }
                 }
@@ -3593,10 +3533,7 @@ impl Daemon {
         inner: Arc<DaemonInner>,
         req_tx: mpsc::UnboundedSender<(ClientId, u64, DaemonReq, ReplyTx)>,
     ) {
-        let prev_clients = inner.active_clients.fetch_add(1, Ordering::Relaxed);
-        if prev_clients == 0 {
-            inner.mixer.lock().await.set_visualizer_enabled(true);
-        }
+        inner.active_clients.fetch_add(1, Ordering::Relaxed);
 
         let (reader, writer) = stream.into_split();
         let (reply_tx, mut reply_rx) = mpsc::unbounded_channel::<(u64, DaemonRes)>();
@@ -3667,7 +3604,6 @@ impl Daemon {
             let prev_clients = inner_clone.active_clients.fetch_sub(1, Ordering::Relaxed);
             info!("client {client_id} disconnected");
             if prev_clients == 1 {
-                inner_clone.mixer.lock().await.set_visualizer_enabled(false);
                 Daemon::maybe_prune_idle(&inner_clone).await;
             }
         });
@@ -4525,7 +4461,6 @@ impl Daemon {
     ///
     /// - the auto-advance library fallback list and radio rotation ring;
     /// - the in-memory play history (bounded anyway, but dropped wholesale);
-    /// - stale spectrum levels;
     /// - the cover-art LRU caches and lyrics manager with their TLS pools,
     ///   rebuilt lazily on the next request.
     ///
@@ -4534,9 +4469,6 @@ impl Daemon {
     async fn maybe_prune_idle(inner: &DaemonInner) {
         {
             let mut state = inner.state.write().await;
-            state.audio_levels.clear();
-            state.wave_samples.clear();
-            state.wave_stereo = false;
             if state.status == PlaybackStatus::Stopped {
                 state.default_list.clear();
                 state.default_cursor = 0;

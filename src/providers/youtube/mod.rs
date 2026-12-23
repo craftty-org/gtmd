@@ -75,7 +75,6 @@ pub struct YoutubeManager {
     download_progress_tx: mpsc::UnboundedSender<DownloadProgress>,
     download_progress_rx: mpsc::UnboundedReceiver<DownloadProgress>,
     download_dir: PathBuf,
-    max_concurrent_downloads: usize,
     /// Mtime of the cookie file the current InnerTube client was built with,
     /// so freshly-exported cookies (the usual fix for HTTP 403) are picked up
     /// without requiring a restart.
@@ -281,7 +280,6 @@ impl YoutubeManager {
             download_progress_tx,
             download_progress_rx,
             download_dir,
-            max_concurrent_downloads: 2,
             client_cookie_mtime: None,
         }
     }
@@ -383,11 +381,7 @@ impl YoutubeManager {
         args
     }
 
-    /// Whether the caller configured cookies itself, and so must not have them
-    /// swapped for an auto-detected browser's behind its back.
-    pub fn has_cookies(&self) -> bool {
-        self.cookie_source.is_some() || self.cookie_file.is_some()
-    }
+
 
     /// Copy of [`Self::ytdlp_auth_args`] for callers that need the flags while
     /// no longer holding the manager lock (e.g. the Spotify YouTube fallback
@@ -733,8 +727,9 @@ impl YoutubeManager {
         while self.download_progress_rx.try_recv().is_ok() {}
     }
 
-    pub fn set_max_downloads(&mut self, max: usize) {
-        self.max_concurrent_downloads = max.max(1);
+    pub fn set_max_downloads(&mut self, _max: usize) {
+        // Download concurrency is bounded by the shared semaphore and launch
+        // gate; this setter is kept for config compatibility.
     }
 
     pub fn set_download_dir(&mut self, dir: Option<String>) {
@@ -749,13 +744,7 @@ impl YoutubeManager {
         &self.download_dir
     }
 
-    /// Resolve any yt-dlp-supported URL into its rendered title and a direct
-    /// audio URL in a single extractor pass — the yt-dlp provider family
-    /// (SoundCloud, Bandcamp, Mixcloud, ...).
-    pub async fn resolve_info(&mut self, url: &str) -> Result<(String, String), String> {
-        let auth = self.ytdlp_auth_args();
-        resolve_info_ytdlp(&self.semaphore, &self.last_ytdlp_launch, &auth, url).await
-    }
+
 }
 
 /// One-shot yt-dlp extraction of `url`'s audio stream with extra flags,
@@ -896,22 +885,7 @@ async fn gate_ytdlp_launch(gate: &Arc<Mutex<Instant>>) {
     *guard = Instant::now();
 }
 
-/// Lock-free yt-dlp `-g` resolve of a YouTube watch URL into a direct audio
-/// URL. Callers (the daemon's playback path) clone the shared semaphore and
-/// launch gate from [`YoutubeManager::yt_extras`] and pass them in instead of
-/// holding the `YoutubeManager` mutex across the yt-dlp run.
-pub async fn resolve_stream_ytdlp(
-    semaphore: &Semaphore,
-    gate: &Arc<Mutex<Instant>>,
-    auth: &[std::ffi::OsString],
-    url: &str,
-) -> Result<String, String> {
-    let direct = resolve_ytdlp(semaphore, gate, auth, url, &["-g"]).await?;
-    if direct.is_empty() {
-        return Err("empty stream URL".to_string());
-    }
-    Ok(direct)
-}
+
 
 /// Lock-free resolve of any yt-dlp-supported URL into its rendered title and
 /// a direct audio URL via `--print` (SoundCloud, Bandcamp, Mixcloud, ...).

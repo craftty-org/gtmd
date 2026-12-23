@@ -48,7 +48,9 @@ fn main() {
     // aarch64 instruction.
     let cc_from_env = tool_from_env("CC", &target);
     let cc = if os == "android"
-        && cc_from_env.as_ref().map_or(true, |v| is_bare_host_compiler(v))
+        && cc_from_env
+            .as_ref()
+            .is_none_or(|v| is_bare_host_compiler(v))
     {
         let linker_key = format!(
             "CARGO_TARGET_{}_LINKER",
@@ -181,7 +183,9 @@ fn ndk_android_clang() -> Option<String> {
         }
     }
     candidates.sort();
-    candidates.pop().map(|path| path.to_string_lossy().into_owned())
+    candidates
+        .pop()
+        .map(|path| path.to_string_lossy().into_owned())
 }
 
 /// `llvm-ar` sitting next to an NDK clang wrapper, for archiving the

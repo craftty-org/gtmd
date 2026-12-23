@@ -18,8 +18,8 @@ use rodio::Source;
 
 use gtm_core::audio::symphonia::StreamingReopen;
 use gtm_core::audio::{AudioEvent, AudioResult, Mixer};
-use gtm_core::shared::MAX_VOLUME;
 use gtm_core::shared::global::{EqPreset, ReverbConfig};
+use gtm_core::shared::MAX_VOLUME;
 
 /// A `Mixer` that builds the real backend mixer on first use.
 ///
@@ -233,13 +233,17 @@ impl Mixer for DeferredMixer {
     }
 
     fn current_spectrum(&self) -> Vec<f32> {
-        self.ensure_ref()
+        // No visualizer pipeline in gtmd: avoid opening the audio device just
+        // to answer a read that nothing consumes.
+        self.inner
+            .get()
             .map(|m| m.current_spectrum())
             .unwrap_or_default()
     }
 
     fn current_waveform(&self) -> (Vec<f32>, bool) {
-        self.ensure_ref()
+        self.inner
+            .get()
             .map(|m| m.current_waveform())
             .unwrap_or_default()
     }
@@ -288,10 +292,8 @@ impl Mixer for DeferredMixer {
         self.ensure_ref().map(|m| m.mono()).unwrap_or(false)
     }
 
-    fn set_visualizer_enabled(&self, enabled: bool) {
-        // Avoid eager mixer/device initialization: only propagate if already live.
-        if let Some(m) = self.inner.get() {
-            m.set_visualizer_enabled(enabled);
-        }
+    fn set_visualizer_enabled(&self, _enabled: bool) {
+        // Visualizer pipeline removed; keep the trait method as a no-op and do
+        // not open the audio device.
     }
 }

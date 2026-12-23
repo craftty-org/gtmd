@@ -513,8 +513,6 @@ the rest are state transitions.
 | `custom` | `name` : string, plus the sub-type's own fields |
 | `spotify_status_changed` | Spotify link state changed (e.g. an OAuth link flow completed). |
 | `lastfm_status_changed` | — |
-| `spectrum_changed` | `levels` |
-| `waveform_changed` | `samples`, `stereo`<br>Time-domain waveform ring (interleaved L/R) plus a stereo flag, for the Wave/Stereo visualizer modes. Decimated on the decode/stream threads so a ~5.5 kHz ring reaches the client at ~30 Hz. |
 | `radio_title_changed` | `title`<br>A live ICY/Shoutcast stream published a new `StreamTitle` (or cleared it, `None`). |
 | `radio_tracks_changed` | `list`, `artist`<br>The playing station's published tracklist changed: first fetch, a refresh, or the entry on air advancing. Carries the whole list so the read-only queue and the now-playing artist split stay in step. |
 | `network_status_changed` | `online`<br>Generic internet connectivity changed, as measured by the daemon's bounded TCP probes (1.1.1.1:443, then gstatic.com:443). Independent of any provider link state; drives the footer `Network` module. |

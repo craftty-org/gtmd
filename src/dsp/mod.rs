@@ -7,15 +7,6 @@ mod ffi {
         pub fn gtmd_apply_gain_f32(buf: *mut f32, len: usize, gain: f32);
         pub fn gtmd_soft_clip_f32(buf: *mut f32, len: usize);
         pub fn gtmd_peak_f32(buf: *const f32, len: usize) -> f32;
-        pub fn gtmd_mix_scaled_f32(dst: *mut f32, src: *const f32, len: usize, gain: f32);
-        pub fn gtmd_downmix_stereo_f32(src: *const f32, frames: usize, dst: *mut f32);
-        pub fn gtmd_apply_fade_f32(
-            buf: *mut f32,
-            frames: usize,
-            channels: usize,
-            gain: f32,
-            step: f32,
-        );
 
         pub fn gtmd_rgba_to_rgb_filter(
             input_rgba: *const u8,

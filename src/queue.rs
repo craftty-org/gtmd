@@ -278,20 +278,7 @@ fn insert_base(state: &DaemonState, position: Option<u64>) -> usize {
     }
 }
 
-/// Add multiple tracks as a batch.  The whole batch is queued to play next
-/// (after the current entry) unless `position` is given, preserving order.
-pub fn add_many(
-    state: &mut DaemonState,
-    paths: &[String],
-    position: Option<u64>,
-) -> Vec<TrackInfo> {
-    let mut added = Vec::with_capacity(paths.len());
-    let mut at = insert_base(state, position);
-    for path in paths {
-        added.push(place(state, resolve_track(path), &mut at, position));
-    }
-    added
-}
+
 
 /// Insert `track` at `at`, advancing `at` only if it was actually inserted, and
 /// return the entry that is now in the queue — the new one, or the pre-existing

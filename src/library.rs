@@ -308,16 +308,7 @@ impl Library {
             .ok_or_else(|| "inserted track not found".to_string())
     }
 
-    pub fn remove_track(&self, id: i64) -> Result<(), String> {
-        let affected = self
-            .conn
-            .execute("DELETE FROM tracks WHERE id = ?1", params![id])
-            .map_err(|e| format!("delete: {e}"))?;
-        if affected == 0 {
-            return Err("track not found".to_string());
-        }
-        Ok(())
-    }
+
 
     pub fn remove_track_full(
         &self,

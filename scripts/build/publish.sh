@@ -26,9 +26,10 @@ if [ -n "${DRY_RUN}" ]; then
 fi
 
 published=0
+allow_dirty=""
 for attempt in 1 2 3 4 5 6; do
   set +e
-  out="$(cargo publish ${DRY_RUN} -p "${CRATE}" 2>&1)"
+  out="$(cargo publish ${DRY_RUN} ${allow_dirty} -p "${CRATE}" 2>&1)"
   status=$?
   set -e
   if [ "${status}" -eq 0 ]; then
@@ -44,6 +45,13 @@ for attempt in 1 2 3 4 5 6; do
     fi
     published=1
     break
+  fi
+  # Resolver may refresh Cargo.lock during publish verification (e.g. a
+  # constrained build-dep like vergen). Retry once allowing the dirty lockfile.
+  if [ -z "${allow_dirty}" ] && grep -q "Cargo.lock" <<<"${out}" && grep -q "not yet committed" <<<"${out}"; then
+    echo "   · ${CRATE}: publish dirtied Cargo.lock during packaging; retrying with --allow-dirty"
+    allow_dirty="--allow-dirty"
+    continue
   fi
   if grep -Eq "failed to select a version for the requirement|no matching package named|failed to prepare local package for uploading" <<<"${out}"; then
     echo "   · ${CRATE}: index propagation pending; retrying in 30 s (${attempt}/6)..."

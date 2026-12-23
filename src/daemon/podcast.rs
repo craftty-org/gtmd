@@ -65,17 +65,8 @@ impl Podcast {
 
     pub async fn feeds(inner: &Arc<DaemonInner>) -> Result<DaemonRes, CoreError> {
         let feeds = inner.podcast.lock().await.feeds();
-        // Return cached feeds immediately; refresh lazily in the background so
-        // the next open sees updates without blocking the client.
-        let inner_bg = Arc::clone(inner);
-        tokio::spawn(async move {
-            let ids = inner_bg.podcast.lock().await.feed_ids();
-            for id in ids {
-                if let Err(e) = refresh_unlocked(&inner_bg, &id).await {
-                    warn!("lazy refresh podcast feed {id}: {e}");
-                }
-            }
-        });
+        // Return cached feeds immediately. Refresh is explicit (podcast_refresh)
+        // so opening the list does not kick off a network refresh of every feed.
         Ok(DaemonRes::PodcastFeedsRes { feeds })
     }
 
