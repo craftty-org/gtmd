@@ -73,17 +73,15 @@ impl Radio {
 
     pub async fn cliamp(inner: &Arc<DaemonInner>, refresh: bool) -> Result<DaemonRes, CoreError> {
         let cache = radio_cache_path(inner, "cliamp");
-        if !refresh {
-            if let Some(stations) = read_cache(&cache) {
-                let inner = inner.clone();
-                tokio::spawn(async move {
-                    let radio = inner.radio.lock().await;
-                    if let Ok(fresh) = radio.cliamp(false).await {
-                        write_cache(&radio_cache_path(&inner, "cliamp"), &fresh);
-                    }
-                });
-                return Ok(DaemonRes::RadioStationsRes { stations });
-            }
+        if !refresh && let Some(stations) = read_cache(&cache) {
+            let inner = inner.clone();
+            tokio::spawn(async move {
+                let radio = inner.radio.lock().await;
+                if let Ok(fresh) = radio.cliamp(false).await {
+                    write_cache(&radio_cache_path(&inner, "cliamp"), &fresh);
+                }
+            });
+            return Ok(DaemonRes::RadioStationsRes { stations });
         }
         let radio = inner.radio.lock().await;
         match radio.cliamp(refresh).await {
@@ -137,7 +135,10 @@ impl Radio {
                 let radio = inner.radio.lock().await;
                 if let Ok(fresh) = radio.stations_by_tag(&tag, limit).await {
                     let key = sanitize_cache_key(&tag);
-                    write_cache(&radio_cache_path(&inner, &format!("tag_{key}_{limit}")), &fresh);
+                    write_cache(
+                        &radio_cache_path(&inner, &format!("tag_{key}_{limit}")),
+                        &fresh,
+                    );
                 }
             });
             return Ok(DaemonRes::RadioStationsRes { stations });
@@ -158,7 +159,10 @@ impl Radio {
             tokio::spawn(async move {
                 let radio = inner.radio.lock().await;
                 if let Ok(fresh) = radio.countries(limit).await {
-                    write_cache(&radio_cache_path(&inner, &format!("countries_{limit}")), &fresh);
+                    write_cache(
+                        &radio_cache_path(&inner, &format!("countries_{limit}")),
+                        &fresh,
+                    );
                 }
             });
             return Ok(DaemonRes::RadioCountriesRes { countries });
@@ -187,7 +191,10 @@ impl Radio {
                 let radio = inner.radio.lock().await;
                 if let Ok(fresh) = radio.stations_by_country(&country, limit).await {
                     let key = sanitize_cache_key(&country);
-                    write_cache(&radio_cache_path(&inner, &format!("country_{key}_{limit}")), &fresh);
+                    write_cache(
+                        &radio_cache_path(&inner, &format!("country_{key}_{limit}")),
+                        &fresh,
+                    );
                 }
             });
             return Ok(DaemonRes::RadioStationsRes { stations });

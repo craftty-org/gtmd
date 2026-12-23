@@ -278,8 +278,6 @@ fn insert_base(state: &DaemonState, position: Option<u64>) -> usize {
     }
 }
 
-
-
 /// Insert `track` at `at`, advancing `at` only if it was actually inserted, and
 /// return the entry that is now in the queue — the new one, or the pre-existing
 /// copy when the path was already queued.

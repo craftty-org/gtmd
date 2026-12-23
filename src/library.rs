@@ -308,8 +308,6 @@ impl Library {
             .ok_or_else(|| "inserted track not found".to_string())
     }
 
-
-
     pub fn remove_track_full(
         &self,
         id: i64,

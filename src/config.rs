@@ -74,8 +74,6 @@ impl ProviderConfig {
     pub fn bool(&self, id: &str, key: &str) -> Option<bool> {
         self.section(id)?.get(key)?.as_bool()
     }
-
-
 }
 
 #[derive(Debug, Clone)]

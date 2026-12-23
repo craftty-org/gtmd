@@ -457,8 +457,6 @@ impl StreamManager {
         }
     }
 
-
-
     fn clear_target(&self) {
         // Dropping the sender makes the rodio source drain its buffer and
         // then end, which triggers the mixer's normal end-of-track path.

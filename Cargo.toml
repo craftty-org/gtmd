@@ -1,6 +1,6 @@
 [package]
 name = "gtmd"
-version = "0.3.7"
+version = "0.3.8"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "gtm background audio daemon (library + binary)"
@@ -36,7 +36,7 @@ debug-fail = ["gtm-core/debug-fail"]
 # override with:
 # [patch."https://github.com/craftty-org/gtm-core"]
 # gtm-core = { path = "../gtm-core" }
-gtm-core = { git = "https://github.com/craftty-org/gtm-core", version = "0.3.0" }
+gtm-core = { git = "https://github.com/craftty-org/gtm-core", version = "0.3.8" }
 base64 = "0.22"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4", features = ["derive"] }

@@ -381,8 +381,6 @@ impl YoutubeManager {
         args
     }
 
-
-
     /// Copy of [`Self::ytdlp_auth_args`] for callers that need the flags while
     /// no longer holding the manager lock (e.g. the Spotify YouTube fallback
     /// which downloads audio into its own cache).
@@ -743,8 +741,6 @@ impl YoutubeManager {
     pub fn download_dir(&self) -> &Path {
         &self.download_dir
     }
-
-
 }
 
 /// One-shot yt-dlp extraction of `url`'s audio stream with extra flags,
@@ -884,8 +880,6 @@ async fn gate_ytdlp_launch(gate: &Arc<Mutex<Instant>>) {
     }
     *guard = Instant::now();
 }
-
-
 
 /// Lock-free resolve of any yt-dlp-supported URL into its rendered title and
 /// a direct audio URL via `--print` (SoundCloud, Bandcamp, Mixcloud, ...).
